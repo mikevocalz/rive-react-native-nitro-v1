@@ -18,15 +18,14 @@ final class HybridViewModelListProperty: HybridViewModelListPropertySpec, Valued
   }
 
   func getInstanceAt(index: Double) throws -> (any HybridViewModelInstanceSpec)? {
-    MainThread.run { () -> (any HybridViewModelInstanceSpec)? in
+    try MainThread.run { () -> (any HybridViewModelInstanceSpec)? in
       guard let instance = property.instance(at: Int32(index)) else { return nil }
       return try HybridViewModelInstance(viewModelInstance: instance)
     }
   }
 
-  private func requireViewModelInstance(_ instance: any HybridViewModelInstanceSpec) throws -> RiveDataBindingViewModel.Instance {
-    guard let hybridInstance = instance as? HybridViewModelInstance,
-          let viewModelInstance = hybridInstance.viewModelInstance else {
+  private func requireViewModelInstance(_ instance: HybridViewModelInstance?) throws -> RiveDataBindingViewModel.Instance {
+    guard let viewModelInstance = instance?.viewModelInstance else {
       throw NSError(domain: "HybridViewModelListProperty", code: 1,
                     userInfo: [NSLocalizedDescriptionKey: "Expected HybridViewModelInstance with valid viewModelInstance"])
     }
@@ -34,16 +33,28 @@ final class HybridViewModelListProperty: HybridViewModelListPropertySpec, Valued
   }
 
   func addInstance(instance: any HybridViewModelInstanceSpec) throws {
+    try addInstance(instance as? HybridViewModelInstance)
+  }
+
+  private func addInstance(_ instance: HybridViewModelInstance?) throws {
     let viewModelInstance = try requireViewModelInstance(instance)
     MainThread.run { property.append(viewModelInstance) }
   }
 
   func addInstanceAt(instance: any HybridViewModelInstanceSpec, index: Double) throws -> Bool {
+    try addInstanceAt(instance as? HybridViewModelInstance, index: index)
+  }
+
+  private func addInstanceAt(_ instance: HybridViewModelInstance?, index: Double) throws -> Bool {
     let viewModelInstance = try requireViewModelInstance(instance)
     return MainThread.run { property.insert(viewModelInstance, at: Int32(index)) }
   }
 
   func removeInstance(instance: any HybridViewModelInstanceSpec) throws {
+    try removeInstance(instance as? HybridViewModelInstance)
+  }
+
+  private func removeInstance(_ instance: HybridViewModelInstance?) throws {
     let viewModelInstance = try requireViewModelInstance(instance)
     MainThread.run { property.remove(viewModelInstance) }
   }
@@ -73,15 +84,19 @@ final class HybridViewModelListProperty: HybridViewModelListPropertySpec, Valued
   }
 
   func addInstanceAsync(instance: any HybridViewModelInstanceSpec) throws -> any Promise<Void> {
-    return .parallel(.main) { try self.addInstance(instance: instance) }
+    // Only the concrete wrapper crosses to the main thread; a foreign spec still rejects there.
+    let instance = instance as? HybridViewModelInstance
+    return .parallel(.main) { try self.addInstance(instance) }
   }
 
   func addInstanceAtAsync(instance: any HybridViewModelInstanceSpec, index: Double) throws -> any Promise<Void> {
-    return .parallel(.main) { let _ = try self.addInstanceAt(instance: instance, index: index) }
+    let instance = instance as? HybridViewModelInstance
+    return .parallel(.main) { let _ = try self.addInstanceAt(instance, index: index) }
   }
 
   func removeInstanceAsync(instance: any HybridViewModelInstanceSpec) throws -> any Promise<Void> {
-    return .parallel(.main) { try self.removeInstance(instance: instance) }
+    let instance = instance as? HybridViewModelInstance
+    return .parallel(.main) { try self.removeInstance(instance) }
   }
 
   func removeInstanceAtAsync(index: Double) throws -> any Promise<Void> {

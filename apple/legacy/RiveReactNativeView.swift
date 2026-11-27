@@ -31,7 +31,9 @@ enum NitroRiveError: Error {
   case fileNotFound(message: String)
 }
 
-class RiveReactNativeView: UIView, RiveStateMachineDelegate {
+// RiveView calls its state machine delegate on the main thread; `@preconcurrency` checks that
+// at runtime.
+class RiveReactNativeView: UIView, @preconcurrency RiveStateMachineDelegate {
   // MARK: Internal Properties
   private var riveView: RiveView?
   private var baseViewModel: RiveViewModel?
@@ -222,7 +224,15 @@ class RiveReactNativeView: UIView, RiveStateMachineDelegate {
 
   // MARK: - Internal
   deinit {
-    cleanup()
+    // 0.5.20 ran cleanup() here. deinit is nonisolated, and most of that work happens anyway
+    // as this view goes away: its view model is released, and the view source and RiveView
+    // hold it weakly. What is left is detaching the RiveView, on the main thread.
+    let riveView = riveView
+    if Thread.isMainThread {
+      MainActor.assumeIsolated { riveView?.removeFromSuperview() }
+    } else {
+      DispatchQueue.main.async { riveView?.removeFromSuperview() }
+    }
   }
 
   private func createViewFromViewModel() {

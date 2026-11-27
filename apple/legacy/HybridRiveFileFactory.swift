@@ -60,12 +60,12 @@ final class HybridRiveFileFactory: HybridRiveFileFactorySpec, @unchecked Sendabl
               )
               // 0.5.20 resumed from the main queue; the awaiting task continues on its own
               // executor either way, so the result is handed over here.
-              continuation.resume(returning: result)
+              continuation.resume(returning: RiveHandoff(result))
             } catch {
               continuation.resume(throwing: error)
             }
           }
-        }
+        }.value
 
         let hybridRiveFile = try HybridRiveFile()
         hybridRiveFile.riveFile = result.file

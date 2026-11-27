@@ -36,6 +36,7 @@ final class HybridViewModelListProperty: HybridViewModelListPropertySpec, @unche
     }
   }
 
+  @MainActor
   private static func requireIndexInBounds(
     _ index: Int32, of prop: ListProperty, in vmiInstance: ViewModelInstance, allowEnd: Bool = false
   ) async throws {
@@ -44,6 +45,33 @@ final class HybridViewModelListProperty: HybridViewModelListPropertySpec, @unche
     if index < 0 || index > max {
       throw RuntimeError("index \(index) out of bounds for list of size \(size)")
     }
+  }
+
+  // The bounds-checked list edits behind the *Async methods. Each runs on the main actor,
+  // where the Rive instance's list edits must happen, from the check through the edit.
+  @MainActor
+  private static func insertInstance(
+    _ vmi: ViewModelInstance, to prop: ListProperty, in inst: ViewModelInstance, at index: Int32
+  ) async throws {
+    try await requireIndexInBounds(index, of: prop, in: inst, allowEnd: true)
+    inst.insertInstance(vmi, to: prop, at: index)
+  }
+
+  @MainActor
+  private static func removeInstance(
+    at index: Int32, from prop: ListProperty, in inst: ViewModelInstance
+  ) async throws {
+    try await requireIndexInBounds(index, of: prop, in: inst)
+    inst.removeInstance(at: index, from: prop)
+  }
+
+  @MainActor
+  private static func swapInstances(
+    _ index1: Int32, _ index2: Int32, in prop: ListProperty, of inst: ViewModelInstance
+  ) async throws {
+    try await requireIndexInBounds(index1, of: prop, in: inst)
+    try await requireIndexInBounds(index2, of: prop, in: inst)
+    inst.swapInstance(atIndex: index1, withIndex: index2, in: prop)
   }
 
   private func fetchInstance(at index: Double) async throws -> (any HybridViewModelInstanceSpec)? {
@@ -154,9 +182,8 @@ final class HybridViewModelListProperty: HybridViewModelListPropertySpec, @unche
     let inst = vmiInstance
     let p = prop
     let idx = Int32(index)
-    return .async { @MainActor in
-      try await Self.requireIndexInBounds(idx, of: p, in: inst, allowEnd: true)
-      inst.insertInstance(vmi, to: p, at: idx)
+    return .async {
+      try await HybridViewModelListProperty.insertInstance(vmi, to: p, in: inst, at: idx)
     }
   }
 
@@ -176,9 +203,8 @@ final class HybridViewModelListProperty: HybridViewModelListPropertySpec, @unche
     let inst = vmiInstance
     let p = prop
     let idx = Int32(index)
-    return .async { @MainActor in
-      try await Self.requireIndexInBounds(idx, of: p, in: inst)
-      inst.removeInstance(at: idx, from: p)
+    return .async {
+      try await HybridViewModelListProperty.removeInstance(at: idx, from: p, in: inst)
     }
   }
 
@@ -187,10 +213,8 @@ final class HybridViewModelListProperty: HybridViewModelListPropertySpec, @unche
     let p = prop
     let idx1 = Int32(index1)
     let idx2 = Int32(index2)
-    return .async { @MainActor in
-      try await Self.requireIndexInBounds(idx1, of: p, in: inst)
-      try await Self.requireIndexInBounds(idx2, of: p, in: inst)
-      inst.swapInstance(atIndex: idx1, withIndex: idx2, in: p)
+    return .async {
+      try await HybridViewModelListProperty.swapInstances(idx1, idx2, in: p, of: inst)
     }
   }
 

@@ -10,25 +10,33 @@ func createAssetFileError(_ assetName: String) -> NitroRiveError {
   return NitroRiveError.fileNotFound(message: "Could not load Rive asset: \(assetName)")
 }
 
-final class ReferencedAssetLoader {
+/// Loads the assets a RiveFile references, as 0.5.20 did: bytes are fetched with Swift
+/// concurrency, decoded on `decodeQueue`, and applied to the asset on the main thread.
+///
+/// `@unchecked Sendable`: its own state, the in-flight load count and the file it keeps
+/// alive, is lock-guarded. `RiveFileAsset` and `RiveFactory` are Objective-C classes without
+/// a Sendable annotation; they are handed between those threads in `RiveHandoff`.
+final class ReferencedAssetLoader: @unchecked Sendable {
   private static let decodeQueue = DispatchQueue(label: "com.rive.asset-decode")
-  private var activeLoadCount = 0
-  private var activeFileRef: RiveFile?
+  // `retainFile()` runs on the thread loading the file, `releaseFile()` on the main thread.
+  private let loads = Locked<(count: Int, file: RiveFile?)>((0, nil))
 
   func setFileRef(_ file: RiveFile) {
-    activeFileRef = file
+    loads.withLock { $0.file = file }
   }
 
   private func retainFile() {
-    activeLoadCount += 1
+    loads.withLock { $0.count += 1 }
   }
 
   private func releaseFile() {
     dispatchPrecondition(condition: .onQueue(.main))
-    activeLoadCount -= 1
-    if activeLoadCount <= 0 {
-      activeLoadCount = 0
-      activeFileRef = nil
+    loads.withLock { loads in
+      loads.count -= 1
+      if loads.count <= 0 {
+        loads.count = 0
+        loads.file = nil
+      }
     }
   }
 
@@ -42,12 +50,15 @@ final class ReferencedAssetLoader {
   private func decodeAndApply<T>(
     decode: @escaping () -> T?,
     apply: @escaping (T) -> Void,
-    completion: @escaping () -> Void
+    completion: @escaping @Sendable () -> Void
   ) {
+    let work = RiveHandoff((decode, apply))
     Self.decodeQueue.async { [self] in
-      let result = decode()
+      let (decode, apply) = work.value
+      let result = RiveHandoff(decode())
+      let apply_ = RiveHandoff(apply)
       DispatchQueue.main.async {
-        if let result { apply(result) }
+        if let value = result.value { apply_.value(value) }
         completion()
         _ = self
       }
@@ -55,7 +66,7 @@ final class ReferencedAssetLoader {
   }
 
   private func processAssetBytes(
-    _ data: Data, asset: RiveFileAsset, factory: RiveFactory, completion: @escaping () -> Void
+    _ data: Data, asset: RiveFileAsset, factory: RiveFactory, completion: @escaping @Sendable () -> Void
   ) {
     if data.isEmpty {
       completion()
@@ -83,7 +94,7 @@ final class ReferencedAssetLoader {
   }
 
   private func handlePreloadedImage(
-    _ image: any HybridRiveImageSpec, asset: RiveFileAsset, completion: @escaping () -> Void
+    _ image: any HybridRiveImageSpec, asset: RiveFileAsset, completion: @escaping @Sendable () -> Void
   ) {
     guard let imageAsset = asset as? RiveImageAsset,
       let hybridImage = image as? HybridRiveImage
@@ -92,15 +103,17 @@ final class ReferencedAssetLoader {
       return
     }
 
+    let handoff = RiveHandoff((imageAsset, hybridImage.renderImage))
     DispatchQueue.main.async {
-      imageAsset.renderImage(hybridImage.renderImage)
+      let (imageAsset, renderImage) = handoff.value
+      imageAsset.renderImage(renderImage)
       completion()
     }
   }
 
   private func loadAssetInternal(
     source: ResolvedReferencedAsset, asset: RiveFileAsset, factory: RiveFactory,
-    completion: @escaping () -> Void
+    completion: @escaping @Sendable () -> Void
   ) {
     if let preloadedImage = source.image {
       handlePreloadedImage(preloadedImage, asset: asset, completion: completion)
@@ -120,10 +133,12 @@ final class ReferencedAssetLoader {
       return
     }
 
+    let target = RiveHandoff((asset, factory))
     Task {
       do {
         let data = try await dataSource.createLoader().load(from: dataSource)
         await MainActor.run {
+          let (asset, factory) = target.value
           self.processAssetBytes(data, asset: asset, factory: factory, completion: completion)
         }
       } catch {
@@ -137,7 +152,7 @@ final class ReferencedAssetLoader {
 
   func loadAsset(
     source: ResolvedReferencedAsset, asset: RiveFileAsset, factory: RiveFactory,
-    completion: @escaping () -> Void
+    completion: @escaping @Sendable () -> Void
   ) {
     loadAssetInternal(source: source, asset: asset, factory: factory, completion: completion)
   }

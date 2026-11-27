@@ -59,8 +59,8 @@ final class AssetLoader {
     return await withTaskGroup(of: RegisteredAsset?.self) { group in
       for (name, asset) in assets {
         let source = ReferencedAssetSource(asset)
-        group.addTask { @MainActor in
-          await self.loadAndRegisterAsset(name: name, asset: source, worker: worker)
+        group.addTask {
+          await AssetLoader.loadAndRegisterAsset(name: name, asset: source, worker: worker)
         }
       }
       var registered: [RegisteredAsset] = []

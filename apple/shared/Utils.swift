@@ -9,7 +9,12 @@ final class Weak<T: AnyObject> {
   }
 }
 
-final class SendableRef<T: Sendable>: @unchecked Sendable {
+/// A mutable box handed across a closure boundary.
+///
+/// `@unchecked Sendable`: callers fill and read it on one thread; the legacy asset loader
+/// writes it from the `customAssetLoader` block while `RiveFile` loads, then reads it on the
+/// same thread once loading returns.
+final class SendableRef<T>: @unchecked Sendable {
   var value: T
 
   init(_ value: T) {

@@ -21,7 +21,7 @@ final class HybridViewModel: HybridViewModelSpec, @unchecked Sendable {
   }
 
   func createInstanceByIndex(index: Double) throws -> (any HybridViewModelInstanceSpec)? {
-    MainThread.run { () -> (any HybridViewModelInstanceSpec)? in
+    try MainThread.run { () -> (any HybridViewModelInstanceSpec)? in
       guard index >= 0 else { return nil }
       guard let viewModel = viewModel,
             let vmi = viewModel.createInstance(fromIndex: UInt(index)) else { return nil }
@@ -30,7 +30,7 @@ final class HybridViewModel: HybridViewModelSpec, @unchecked Sendable {
   }
 
   func createInstanceByName(name: String) throws -> (any HybridViewModelInstanceSpec)? {
-    MainThread.run { () -> (any HybridViewModelInstanceSpec)? in
+    try MainThread.run { () -> (any HybridViewModelInstanceSpec)? in
       guard let viewModel = viewModel,
             let vmi = viewModel.createInstance(fromName: name) else { return nil }
       return try HybridViewModelInstance(viewModelInstance: vmi)
@@ -38,7 +38,7 @@ final class HybridViewModel: HybridViewModelSpec, @unchecked Sendable {
   }
 
   func createDefaultInstance() throws -> (any HybridViewModelInstanceSpec)? {
-    MainThread.run { () -> (any HybridViewModelInstanceSpec)? in
+    try MainThread.run { () -> (any HybridViewModelInstanceSpec)? in
       guard let viewModel = viewModel,
             let vmi = viewModel.createDefaultInstance() else {
         return nil
@@ -48,7 +48,7 @@ final class HybridViewModel: HybridViewModelSpec, @unchecked Sendable {
   }
 
   func createInstance() throws -> (any HybridViewModelInstanceSpec)? {
-    MainThread.run { () -> (any HybridViewModelInstanceSpec)? in
+    try MainThread.run { () -> (any HybridViewModelInstanceSpec)? in
       guard let viewModel = viewModel,
             let vmi = viewModel.createInstance() else { return nil }
       return try HybridViewModelInstance(viewModelInstance: vmi)

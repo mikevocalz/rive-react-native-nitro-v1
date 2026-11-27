@@ -24,6 +24,8 @@ final class HybridRiveFile: HybridRiveFileSpec, RiveViewSource, @unchecked Senda
     weakViews.removeAll { $0.value === view }
   }
 
+  // Views register and refresh on the main thread, so the view list lives there.
+  @MainActor
   private func refreshAfterAssetChange() {
     weakViews = weakViews.filter { $0.value != nil }
 
@@ -153,7 +155,7 @@ final class HybridRiveFile: HybridRiveFileSpec, RiveViewSource, @unchecked Senda
 
     if hasChanged {
       dispatchGroup.notify(queue: .main) { [weak self] in
-        self?.refreshAfterAssetChange()
+        MainActor.assumeIsolated { self?.refreshAfterAssetChange() }
       }
     }
   }

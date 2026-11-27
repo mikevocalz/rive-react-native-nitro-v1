@@ -4,7 +4,7 @@ import RiveRuntime
 import UIKit
 
 /// Protocol for Rive property types that support listener management
-protocol RivePropertyWithListeners: AnyObject {
+protocol RivePropertyWithListeners: AnyObject, SendableMetatype {
   associatedtype ListenerValueType
   typealias ListenerType = (ListenerValueType) -> Void
 

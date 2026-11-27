@@ -328,7 +328,7 @@ class RiveReactNativeView: UIView {
     if Thread.isMainThread {
       task?.cancel()
       bindTask?.cancel()
-      uiView?.removeFromSuperview()
+      MainActor.assumeIsolated { uiView?.removeFromSuperview() }
     } else {
       DispatchQueue.main.async {
         task?.cancel()
