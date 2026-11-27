@@ -1,21 +1,23 @@
 import NitroModules
 import RiveRuntime
 
-class HybridViewModelTriggerProperty: HybridViewModelTriggerPropertySpec, ValuedPropertyProtocol {
+// `@unchecked Sendable`: main-thread Promise closures capture it; `property` is set at init
+// and only touched on the main thread.
+final class HybridViewModelTriggerProperty: HybridViewModelTriggerPropertySpec, ValuedPropertyProtocol, @unchecked Sendable {
   internal var property: TriggerPropertyType!
-  lazy var helper = PropertyListenerHelper(property: property!)
-  private var listenerIds: [UUID] = []
+  let helper: PropertyListenerHelper<TriggerPropertyType>
 
-  init(property: TriggerPropertyType) {
+  init(property: TriggerPropertyType) throws {
     self.property = property
-    super.init()
+    self.helper = PropertyListenerHelper(property: property)
+    try super.init()
   }
 
   func trigger() {
     MainThread.run { property.trigger() }
   }
 
-  func addListener(onChanged: @escaping () -> Void) throws -> () -> Void {
-    try addListener(onChanged: { _ in onChanged() })
+  func addListener(onChanged: any Callback<(), Void>) throws -> any Callback<(), Void> {
+    return helper.addListener { _ in onChanged.callAndForget() }
   }
 }

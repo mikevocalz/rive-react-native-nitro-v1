@@ -35,7 +35,7 @@ class RiveReactNativeView: UIView, RiveStateMachineDelegate {
   // MARK: Internal Properties
   private var riveView: RiveView?
   private var baseViewModel: RiveViewModel?
-  private var eventListeners: [(UnifiedRiveEvent) -> Void] = []
+  private var eventListeners: [any Callback<(UnifiedRiveEvent), Void>] = []
   private var viewReadyContinuation: CheckedContinuation<Void, Never>?
   private var isViewReady = false
   private weak var viewSource: RiveViewSource?
@@ -154,7 +154,7 @@ class RiveReactNativeView: UIView, RiveStateMachineDelegate {
     }
   }
 
-  func addEventListener(_ onEvent: @escaping (UnifiedRiveEvent) -> Void) {
+  func addEventListener(_ onEvent: any Callback<(UnifiedRiveEvent), Void>) {
     eventListeners.append(onEvent)
   }
 
@@ -214,8 +214,7 @@ class RiveReactNativeView: UIView, RiveStateMachineDelegate {
     }
 
     guard let textRun = textRun else {
-      throw RuntimeError.error(
-        withMessage: "Could not find text run `\(name)`\(path.map { " at path `\($0)`" } ?? "")")
+      throw RuntimeError("Could not find text run `\(name)`\(path.map { " at path `\($0)`" } ?? "")")
     }
 
     return textRun
@@ -265,7 +264,7 @@ class RiveReactNativeView: UIView, RiveStateMachineDelegate {
     )
 
     for listener in eventListeners {
-      listener(eventType)
+      listener.callAndForget(eventType)
     }
   }
 
@@ -319,8 +318,7 @@ class RiveReactNativeView: UIView, RiveStateMachineDelegate {
     }
 
     guard let input = input else {
-      throw RuntimeError.error(
-        withMessage: "Could not find input `\(name)`\(path.map { " at path `\($0)`" } ?? "")")
+      throw RuntimeError("Could not find input `\(name)`\(path.map { " at path `\($0)`" } ?? "")")
     }
 
     return try onSuccess(input)

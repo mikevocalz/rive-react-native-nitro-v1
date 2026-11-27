@@ -1,10 +1,11 @@
 import NitroModules
+import UIKit
 
-class HybridFallbackFont: HybridFallbackFontSpec {
+final class HybridFallbackFont: HybridFallbackFontSpec {
   let font: UIFont
 
-  init(font: UIFont) {
+  init(font: UIFont) throws {
     self.font = font
-    super.init()
+    try super.init()
   }
 }

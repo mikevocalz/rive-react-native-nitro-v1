@@ -1,15 +1,16 @@
 import RiveRuntime
 import NitroModules
 
-class HybridViewModelStringProperty: HybridViewModelStringPropertySpec {
+// `@unchecked Sendable`: Promise and main-actor closures capture it; its stored properties are immutable after init; the listener map is lock-guarded.
+final class HybridViewModelStringProperty: HybridViewModelStringPropertySpec, @unchecked Sendable {
   private let instance: ViewModelInstance
   private let prop: StringProperty
   private let listeners = PropertyListenerStore()
 
-  init(instance: ViewModelInstance, path: String) {
+  init(instance: ViewModelInstance, path: String) throws {
     self.instance = instance
     self.prop = StringProperty(path: path)
-    super.init()
+    try super.init()
   }
 
   // Deprecated: Use getValueAsync (read) or set(value:) (write) instead
@@ -34,23 +35,23 @@ class HybridViewModelStringProperty: HybridViewModelStringPropertySpec {
     }
   }
 
-  func setValueAsync(value: String) throws -> Promise<Void> {
+  func setValueAsync(value: String) throws -> any Promise<Void> {
     let inst = instance
     let p = prop
-    return Promise.async { @MainActor in
+    return .async { @MainActor in
       inst.setValue(of: p, to: value)
     }
   }
 
-  func getValueAsync() throws -> Promise<String> {
+  func getValueAsync() throws -> any Promise<String> {
     let inst = instance
     let p = prop
-    return Promise.async {
+    return .async {
       try await inst.value(of: p)
     }
   }
 
-  func addListener(onChanged: @escaping (String) -> Void) throws -> () -> Void {
+  func addListener(onChanged: any Callback<(String), Void>) throws -> any Callback<(), Void> {
     // Capture the dependencies, not self: the infinite stream loop would
     // otherwise keep this wrapper alive until listeners are removed
     // explicitly, making the deinit cancelAll() safety net unreachable.
@@ -59,13 +60,13 @@ class HybridViewModelStringProperty: HybridViewModelStringPropertySpec {
     return listeners.register(Task { @MainActor in
       let current = try? await inst.value(of: p)
       if let current, !Task.isCancelled {
-        onChanged(current)
+        onChanged.callAndForget(current)
       }
       while !Task.isCancelled {
         let stream = inst.valueStream(of: p)
         do {
           for try await val in stream {
-            onChanged(val)
+            onChanged.callAndForget(val)
           }
           break
         } catch {

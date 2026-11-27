@@ -35,13 +35,12 @@ enum MainThread {
     }
     return try DispatchQueue.main.sync(execute: work)
   }
-}
 
-extension Promise {
-  /// Dispatches `work` to the main thread (where the Rive runtime is safe to touch)
-  /// and returns a Promise that resolves once the work completes.
-  /// See https://github.com/rive-app/rive-nitro-react-native/issues/297
-  static func onMain(_ work: @escaping () throws -> T) -> Promise<T> {
-    return Promise.parallel(.main, work)
+  /// `run(_:)` for main-actor work, such as calls into `RiveReactNativeView`.
+  /// `run(_:)` has already moved to the main thread, so `assumeIsolated` holds; it traps
+  /// otherwise.
+  @discardableResult
+  static func runOnMainActor<T: Sendable>(_ work: @MainActor () throws -> T) rethrows -> T {
+    return try run { try MainActor.assumeIsolated(work) }
   }
 }

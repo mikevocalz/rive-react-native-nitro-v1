@@ -1,11 +1,13 @@
+import NitroModules
 import RiveRuntime
 
-class HybridViewModelArtboardProperty: HybridViewModelArtboardPropertySpec {
+// `@unchecked Sendable`: its stored property is immutable.
+final class HybridViewModelArtboardProperty: HybridViewModelArtboardPropertySpec, @unchecked Sendable {
   private let property: ArtboardPropertyType
 
-  init(property: ArtboardPropertyType) {
+  init(property: ArtboardPropertyType) throws {
     self.property = property
-    super.init()
+    try super.init()
   }
 
   func set(artboard: (any HybridBindableArtboardSpec)?) throws {

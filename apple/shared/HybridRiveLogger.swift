@@ -1,7 +1,7 @@
 import NitroModules
 
-class HybridRiveLogger: HybridRiveLoggerSpec {
-    func setHandler(handler: @escaping (String, String, String) -> Void) throws {
+final class HybridRiveLogger: HybridRiveLoggerSpec {
+    func setHandler(handler: any Callback<(String, String, String), Void>) throws {
         RiveLog.handler = handler
     }
 
@@ -11,7 +11,7 @@ class HybridRiveLogger: HybridRiveLoggerSpec {
 
     func setLogLevel(level: String) throws {
         guard let parsed = RiveLogLevel(string: level) else {
-            throw RuntimeError.error(withMessage: "Invalid log level '\(level)'. Use: debug, info, warn, error")
+            throw RuntimeError("Invalid log level '\(level)'. Use: debug, info, warn, error")
         }
         RiveLog.minLevel = parsed
     }

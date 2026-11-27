@@ -15,46 +15,28 @@ func blockingAsync<T>(_ work: @escaping @MainActor () async throws -> T) throws 
   if Thread.isMainThread {
     // Deliberate: blocking the main thread here would deadlock the MainActor
     // work this waits on. Throwing beats trapping the whole app.
-    throw RuntimeError.error(
-      withMessage: "Deprecated blocking Rive API called on the main thread - use the *Async variant")
+    throw RuntimeError(
+      "Deprecated blocking Rive API called on the main thread - use the *Async variant")
   }
   let semaphore = DispatchSemaphore(value: 0)
-  var result: Result<T, Error>!
+  let slot = BlockingResultSlot<T>()
 
   Task { @MainActor in
     do {
-      result = .success(try await work())
+      slot.result = .success(try await work())
     } catch {
-      result = .failure(error)
+      slot.result = .failure(error)
     }
     semaphore.signal()
   }
 
   semaphore.wait()
 
-  switch result! {
-  case .success(let value): return value
-  case .failure(let error): throw error
-  }
+  return try slot.result!.get()
 }
 
 /// Variant for operations that don't throw (still throws if misused on main)
 func blockingAsync<T>(_ work: @escaping @MainActor () async -> T) throws -> T {
-  if Thread.isMainThread {
-    // Deliberate: blocking the main thread here would deadlock the MainActor
-    // work this waits on. Throwing beats trapping the whole app.
-    throw RuntimeError.error(
-      withMessage: "Deprecated blocking Rive API called on the main thread - use the *Async variant")
-  }
-  let semaphore = DispatchSemaphore(value: 0)
-  var result: T!
-
-  Task { @MainActor in
-    result = await work()
-    semaphore.signal()
-  }
-
-  semaphore.wait()
-
-  return result
+  let throwingWork: @MainActor () async throws -> T = { await work() }
+  return try blockingAsync(throwingWork)
 }

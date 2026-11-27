@@ -1,28 +1,23 @@
 import NitroModules
 import RiveRuntime
 
-class HybridViewModelImageProperty: HybridViewModelImagePropertySpec, ValuedPropertyProtocol {
+// `@unchecked Sendable`: main-thread Promise closures capture it; `property` is set at init
+// and only touched on the main thread.
+final class HybridViewModelImageProperty: HybridViewModelImagePropertySpec, ValuedPropertyProtocol, @unchecked Sendable {
   var property: ImagePropertyType!
-  lazy var helper = PropertyListenerHelper(property: property!)
+  let helper: PropertyListenerHelper<ImagePropertyType>
 
-  func addListener(onChanged: @escaping () -> Void) throws -> () -> Void {
-    return helper.addListener { _ in onChanged() }
+  func addListener(onChanged: any Callback<(), Void>) throws -> any Callback<(), Void> {
+    return helper.addListener { _ in onChanged.callAndForget() }
   }
 
-  init(property: ImagePropertyType) {
+  init(property: ImagePropertyType) throws {
     self.property = property
-    super.init()
+    self.helper = PropertyListenerHelper(property: property)
+    try super.init()
   }
 
-  /// ⚠️ DO NOT REMOVE
-  /// Nitro requires a parameterless initializer for JS bridging.
-  /// This is invoked automatically during hybrid module construction.
-  /// Internally we always use `init(property:)`
-  override init() {
-    super.init()
-  }
-
-  func set(image: HybridRiveImageSpec?) throws {
+  func set(image: (any HybridRiveImageSpec)?) throws {
     MainThread.run {
       if let hybridImage = image as? HybridRiveImage {
         property.setValue(hybridImage.renderImage)
@@ -32,8 +27,8 @@ class HybridViewModelImageProperty: HybridViewModelImagePropertySpec, ValuedProp
     }
   }
 
-  func setValueAsync(image: HybridRiveImageSpec?) throws -> Promise<Void> {
+  func setValueAsync(image: (any HybridRiveImageSpec)?) throws -> any Promise<Void> {
     try set(image: image)
-    return Promise.resolved(withResult: ())
+    return .resolved()
   }
 }

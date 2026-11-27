@@ -1,0 +1,19 @@
+diff --git a/ios/ScreenOrientationRNSScreenWindowTraits+SwiftPM.swift b/ios/ScreenOrientationRNSScreenWindowTraits+SwiftPM.swift
+new file mode 100644
+index 0000000000000000000000000000000000000000..876b3935c9ca1d3324d930a673715bdbf393acec
+--- /dev/null
++++ b/ios/ScreenOrientationRNSScreenWindowTraits+SwiftPM.swift
+@@ -0,0 +1,13 @@
++#if SWIFT_PACKAGE
++import UIKit
++
++/// The selector ScreenOrientationViewController looks up on RNScreens' RNSScreenWindowTraits.
++///
++/// CocoaPods builds this module with ScreenOrientationRNSScreenWindowTraits.h in its umbrella
++/// header, which is how Swift learns the selector. Swift Package Manager builds the module as
++/// a Swift-only target that imports no Objective-C header, so the selector is declared here.
++@objc protocol ScreenOrientationRNSScreenWindowTraitsSwiftPM {
++  @objc(shouldAskScreensForScreenOrientationInViewController:)
++  static func shouldAskScreensForScreenOrientation(in viewController: UIViewController) -> Bool
++}
++#endif

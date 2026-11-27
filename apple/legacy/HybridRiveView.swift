@@ -24,7 +24,7 @@ where Wrapped == HybridDataBindMode {
       if let instance = (viewModelInstance as? HybridViewModelInstance)?.viewModelInstance {
         return .instance(instance)
       } else {
-        throw RuntimeError.error(withMessage: "Invalid ViewModelInstance")
+        throw RuntimeError("Invalid ViewModelInstance")
       }
     case .second(let mode):
       switch mode {
@@ -65,27 +65,37 @@ where Wrapped == HybridDataBindMode {
   }
 }
 
-class HybridRiveView: HybridRiveViewSpec {
-  func play() throws -> NitroModules.Promise<Void> {
-    return Promise.async {
+// `@unchecked Sendable`: the Promise closures below capture it. Fabric sets every prop and
+// calls afterUpdate() on the main thread, and the closures only reach the main-actor view.
+final class HybridRiveView: HybridRiveViewSpec, @unchecked Sendable {
+  override init() throws {
+    self.file = try HybridRiveFile()
+    // Fabric creates Nitro views on the main thread; this traps if that ever changes.
+    self.view = MainActor.assumeIsolated { RiveReactNativeView() }
+    try super.init()
+  }
+
+  func play() throws -> any Promise<Void> {
+    return .async {
       try await self.getRiveView().play()
     }
   }
 
-  func pause() throws -> NitroModules.Promise<Void> {
-    return Promise.async {
+  func pause() throws -> any Promise<Void> {
+    return .async {
       try await self.getRiveView().pause()
     }
   }
 
-  func reset() throws -> NitroModules.Promise<Void> {
-    return Promise.async {
+  func reset() throws -> any Promise<Void> {
+    return .async {
       try await self.getRiveView().reset()
     }
   }
   
   func playIfNeeded() {
-    try? self.getRiveView().playIfNeeded()
+    // 0.5.20 called into the view from the JS thread; the view is main-actor state.
+    try? MainThread.runOnMainActor { try self.getRiveView().playIfNeeded() }
   }
 
   // MARK: View Props
@@ -100,7 +110,7 @@ class HybridRiveView: HybridRiveViewSpec {
   var artboardName: String? { didSet { needsReload = true } }
   var stateMachineName: String? { didSet { needsReload = true } }
   var autoPlay: Bool? { didSet { needsReload = true } }
-  var file: (any HybridRiveFileSpec) = HybridRiveFile() {
+  var file: (any HybridRiveFileSpec) {
     didSet { needsReload = true }
   }
   var alignment: Alignment?
@@ -114,10 +124,10 @@ class HybridRiveView: HybridRiveViewSpec {
   // Accepted for API parity; semantics are only available in the new Rive
   // runtime (the experimental backend).
   var semantics: Semantics?
-  var onError: (RiveError) -> Void = { _ in }
+  var onError: any Callback<(RiveError), Void> = .native { _ in }
 
-  func awaitViewReady() throws -> Promise<Bool> {
-    return Promise.async { [self] in
+  func awaitViewReady() throws -> any Promise<Bool> {
+    return .async { [self] in
       return try await getRiveView().awaitViewReady()
     }
   }
@@ -125,68 +135,73 @@ class HybridRiveView: HybridRiveViewSpec {
   func bindViewModelInstance(viewModelInstance: (any HybridViewModelInstanceSpec)) throws {
     guard let viewModelInstance = (viewModelInstance as? HybridViewModelInstance)?.viewModelInstance
     else { return }
-    try MainThread.run { try getRiveView().bindViewModelInstance(viewModelInstance: viewModelInstance) }
+    try MainThread.runOnMainActor { try getRiveView().bindViewModelInstance(viewModelInstance: viewModelInstance) }
   }
 
   func getViewModelInstance() throws -> (any HybridViewModelInstanceSpec)? {
-    let viewModelInstance = try MainThread.run { try getRiveView().getViewModelInstance() }
+    // Read on the main thread and handed back to this thread once `run` returns.
+    nonisolated(unsafe) var viewModelInstance: RiveDataBindingViewModel.Instance?
+    try MainThread.runOnMainActor { viewModelInstance = try getRiveView().getViewModelInstance() }
     guard let viewModelInstance else { return nil }
-    return HybridViewModelInstance(viewModelInstance: viewModelInstance)
+    return try HybridViewModelInstance(viewModelInstance: viewModelInstance)
   }
 
-  func onEventListener(onEvent: @escaping (UnifiedRiveEvent) -> Void) throws {
-    try getRiveView().addEventListener(onEvent)
+  func onEventListener(onEvent: any Callback<(UnifiedRiveEvent), Void>) throws {
+    // The view reads its listeners on the main thread, so they are changed there too.
+    try MainThread.runOnMainActor { try getRiveView().addEventListener(onEvent) }
   }
 
-  func removeEventListeners() throws { try getRiveView().removeEventListeners() }
+  func removeEventListeners() throws {
+    try MainThread.runOnMainActor { try getRiveView().removeEventListeners() }
+  }
 
   func setNumberInputValue(name: String, value: Double, path: String?) throws {
-    try MainThread.run {
+    try MainThread.runOnMainActor {
       try getRiveView().setNumberInputValue(name: name, value: Float(value), path: path)
     }
   }
 
   func getNumberInputValue(name: String, path: String?) throws -> Double {
-    try MainThread.run {
+    try MainThread.runOnMainActor {
       try Double(getRiveView().getNumberInputValue(name: name, path: path))
     }
   }
 
   func setBooleanInputValue(name: String, value: Bool, path: String?) throws {
-    try MainThread.run {
+    try MainThread.runOnMainActor {
       try getRiveView().setBooleanInputValue(name: name, value: value, path: path)
     }
   }
 
   func getBooleanInputValue(name: String, path: String?) throws -> Bool {
-    try MainThread.run {
+    try MainThread.runOnMainActor {
       try getRiveView().getBooleanInputValue(name: name, path: path)
     }
   }
 
   func triggerInput(name: String, path: String?) throws {
-    try MainThread.run {
+    try MainThread.runOnMainActor {
       try getRiveView().triggerInput(name: name, path: path)
     }
   }
 
   func setTextRunValue(name: String, value: String, path: String?) throws {
-    try MainThread.run {
+    try MainThread.runOnMainActor {
       try getRiveView().setTextRunValue(name: name, value: value, path: path)
     }
   }
 
   func getTextRunValue(name: String, path: String?) throws -> String {
-    try MainThread.run {
+    try MainThread.runOnMainActor {
       try getRiveView().getTextRunValue(name: name, path: path)
     }
   }
 
   // MARK: Views
-  var view: UIView = RiveReactNativeView()
+  let view: UIView
   func getRiveView() throws -> RiveReactNativeView {
     guard let riveView = view as? RiveReactNativeView else {
-      throw RuntimeError.error(withMessage: "RiveReactNativeView is null or not configured")
+      throw RuntimeError("RiveReactNativeView is null or not configured")
     }
     return riveView
   }
@@ -210,10 +225,13 @@ class HybridRiveView: HybridRiveViewSpec {
         bindData: try dataBind.toDataBingMode()
       )
 
-      let riveView = try getRiveView()
-      try riveView.configure(
-        config, dataBindingChanged: dataBindingChanged, reload: needsReload,
-        initialUpdate: initialUpdate)
+      // Fabric calls afterUpdate() on the main thread.
+      try MainActor.assumeIsolated {
+        let riveView = try getRiveView()
+        try riveView.configure(
+          config, dataBindingChanged: dataBindingChanged, reload: needsReload,
+          initialUpdate: initialUpdate)
+      }
       needsReload = false
       dataBindingChanged = false
       initialUpdate = false
@@ -278,7 +296,7 @@ extension HybridRiveView {
         message: errorMessage,
         type: errorType
       )
-      onError(riveError)
+      onError.callAndForget(riveError)
     }
   }
 

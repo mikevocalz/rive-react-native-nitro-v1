@@ -1,6 +1,7 @@
 import RiveRuntime
 import NitroModules
 
+// `@unchecked Sendable`: the Promise closures below capture it; it has no stored state.
 final class HybridRiveFileFactory: HybridRiveFileFactorySpec, @unchecked Sendable {
   var backend: String { "experimental" }
 
@@ -14,61 +15,69 @@ final class HybridRiveFileFactory: HybridRiveFileFactorySpec, @unchecked Sendabl
   }
 
   func fromURL(url: String, loadCdn: Bool, referencedAssets: ReferencedAssetsType?) throws
-    -> Promise<(any HybridRiveFileSpec)>
+    -> any Promise<(any HybridRiveFileSpec)>
   {
-    return Promise.async {
+    // Nitro converted this value for this call alone; nothing else references it.
+    nonisolated(unsafe) let referencedAssets = referencedAssets
+    return .async {
       guard let fileURL = URL(string: url) else {
-        throw RuntimeError.error(withMessage: "Invalid URL: \(url)")
+        throw RuntimeError("Invalid URL: \(url)")
       }
       let data = try await HTTPDataLoader.shared.downloadData(from: fileURL)
       let worker = try await HybridRiveFileFactory.sharedWorkerTask.value
       let registeredAssets = await AssetLoader.registerAssets(referencedAssets, on: worker)
       let file = try await File(source: .data(data), worker: worker)
-      return HybridRiveFile(file: file, worker: worker, registeredAssets: registeredAssets)
+      return try HybridRiveFile(file: file, worker: worker, registeredAssets: registeredAssets)
     }
   }
 
   func fromFileURL(fileURL: String, loadCdn: Bool, referencedAssets: ReferencedAssetsType?) throws
-    -> Promise<(any HybridRiveFileSpec)>
+    -> any Promise<(any HybridRiveFileSpec)>
   {
-    return Promise.async {
+    // Nitro converted this value for this call alone; nothing else references it.
+    nonisolated(unsafe) let referencedAssets = referencedAssets
+    return .async {
       guard let url = URL(string: fileURL) else {
-        throw RuntimeError.error(withMessage: "Invalid URL: \(fileURL)")
+        throw RuntimeError("Invalid URL: \(fileURL)")
       }
       guard url.isFileURL else {
-        throw RuntimeError.error(withMessage: "fromFileURL: URL must be a file URL: \(fileURL)")
+        throw RuntimeError("fromFileURL: URL must be a file URL: \(fileURL)")
       }
       let data = try FileDataLoader().loadData(from: url)
       let worker = try await HybridRiveFileFactory.sharedWorkerTask.value
       let registeredAssets = await AssetLoader.registerAssets(referencedAssets, on: worker)
       let file = try await File(source: .data(data), worker: worker)
-      return HybridRiveFile(file: file, worker: worker, registeredAssets: registeredAssets)
+      return try HybridRiveFile(file: file, worker: worker, registeredAssets: registeredAssets)
     }
   }
 
   func fromResource(resource: String, loadCdn: Bool, referencedAssets: ReferencedAssetsType?) throws
-    -> Promise<(any HybridRiveFileSpec)>
+    -> any Promise<(any HybridRiveFileSpec)>
   {
-    return Promise.async {
+    // Nitro converted this value for this call alone; nothing else references it.
+    nonisolated(unsafe) let referencedAssets = referencedAssets
+    return .async {
       guard Bundle.main.path(forResource: resource, ofType: "riv") != nil else {
-        throw RuntimeError.error(withMessage: "Could not find Rive file: \(resource).riv")
+        throw RuntimeError("Could not find Rive file: \(resource).riv")
       }
       let worker = try await HybridRiveFileFactory.sharedWorkerTask.value
       let registeredAssets = await AssetLoader.registerAssets(referencedAssets, on: worker)
       let file = try await File(source: .local(resource, nil), worker: worker)
-      return HybridRiveFile(file: file, worker: worker, registeredAssets: registeredAssets)
+      return try HybridRiveFile(file: file, worker: worker, registeredAssets: registeredAssets)
     }
   }
 
   func fromBytes(bytes: ArrayBuffer, loadCdn: Bool, referencedAssets: ReferencedAssetsType?)
-    throws -> Promise<(any HybridRiveFileSpec)>
+    throws -> any Promise<(any HybridRiveFileSpec)>
   {
     let data = bytes.toData(copyIfNeeded: true)
-    return Promise.async {
+    // Nitro converted this value for this call alone; nothing else references it.
+    nonisolated(unsafe) let referencedAssets = referencedAssets
+    return .async {
       let worker = try await HybridRiveFileFactory.sharedWorkerTask.value
       let registeredAssets = await AssetLoader.registerAssets(referencedAssets, on: worker)
       let file = try await File(source: .data(data), worker: worker)
-      return HybridRiveFile(file: file, worker: worker, registeredAssets: registeredAssets)
+      return try HybridRiveFile(file: file, worker: worker, registeredAssets: registeredAssets)
     }
   }
 }

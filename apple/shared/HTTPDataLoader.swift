@@ -1,6 +1,7 @@
 import Foundation
 
-final class HTTPDataLoader: DataLoader {
+// Stateless: every call goes through URLSession.shared.
+final class HTTPDataLoader: DataLoader, Sendable {
   static let shared = HTTPDataLoader()
 
   func load(from source: DataSource) async throws -> Data {

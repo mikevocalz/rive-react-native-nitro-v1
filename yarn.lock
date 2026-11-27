@@ -3130,6 +3130,17 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@react-native-async-storage/async-storage@patch:@react-native-async-storage/async-storage@npm%3A2.2.0#./.yarn/patches/@react-native-async-storage-async-storage-npm-2.2.0-a07fbee664.patch::locator=%40rive-app%2Freact-native%40workspace%3A.":
+  version: 2.2.0
+  resolution: "@react-native-async-storage/async-storage@patch:@react-native-async-storage/async-storage@npm%3A2.2.0#./.yarn/patches/@react-native-async-storage-async-storage-npm-2.2.0-a07fbee664.patch::version=2.2.0&hash=369af2&locator=%40rive-app%2Freact-native%40workspace%3A."
+  dependencies:
+    merge-options: ^3.0.4
+  peerDependencies:
+    react-native: ^0.0.0-0 || >=0.65 <1.0
+  checksum: ff2a0dccce263087a4cb871a98d8c221a7bd7c9c9cbf3e1582ab30517fafa11887268db9247c1b095a957e1b29298b2f2173ea0ba0da98dc6e39596bba815cd9
+  languageName: node
+  linkType: hard
+
 "@react-native-harness/babel-preset@npm:1.4.0-rc.1":
   version: 1.4.0-rc.1
   resolution: "@react-native-harness/babel-preset@npm:1.4.0-rc.1"
@@ -3339,6 +3350,16 @@ __metadata:
     react: "*"
     react-native: "*"
   checksum: 03c34770ce137a149f2aea54cef38fa871df2d5207089d7041c12beff20d1ca4340eb3fa8aed09e1a7d5899c813187cf5c217571789482061fee5e4e4a0e4e34
+  languageName: node
+  linkType: hard
+
+"@react-native-picker/picker@patch:@react-native-picker/picker@npm%3A2.11.4#./.yarn/patches/@react-native-picker-picker-npm-2.11.4-d05159d2fd.patch::locator=%40rive-app%2Freact-native%40workspace%3A.":
+  version: 2.11.4
+  resolution: "@react-native-picker/picker@patch:@react-native-picker/picker@npm%3A2.11.4#./.yarn/patches/@react-native-picker-picker-npm-2.11.4-d05159d2fd.patch::version=2.11.4&hash=5b9e2f&locator=%40rive-app%2Freact-native%40workspace%3A."
+  peerDependencies:
+    react: "*"
+    react-native: "*"
+  checksum: 76ee84d4d9fdd25ba923c92e9e2d41d586ecd7fa86f236a734132eb2207bccea3a975a26fd3ec25714627b5eb688a5561a668d7f1fb6f48510ca4fdd2bfb18ec
   languageName: node
   linkType: hard
 
@@ -7543,7 +7564,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"expo-router@npm:~58.0.33":
+"expo-router@npm:58.0.33":
   version: 58.0.33
   resolution: "expo-router@npm:58.0.33"
   dependencies:
@@ -7610,13 +7631,90 @@ __metadata:
   languageName: node
   linkType: hard
 
-"expo-screen-orientation@npm:~58.0.4":
+"expo-router@patch:expo-router@npm%3A58.0.33#./.yarn/patches/expo-router-npm-58.0.33-9060168896.patch::locator=%40rive-app%2Freact-native%40workspace%3A.":
+  version: 58.0.33
+  resolution: "expo-router@patch:expo-router@npm%3A58.0.33#./.yarn/patches/expo-router-npm-58.0.33-9060168896.patch::version=58.0.33&hash=384705&locator=%40rive-app%2Freact-native%40workspace%3A."
+  dependencies:
+    "@expo/log-box": ^58.0.15
+    "@expo/metro-runtime": ^58.0.17
+    "@expo/schema-utils": ^58.0.3
+    "@radix-ui/react-slot": ^1.2.0
+    "@radix-ui/react-tabs": ^1.1.12
+    "@react-native/normalize-colors": 0.88.1
+    client-only: ^0.0.1
+    expo-glass-effect: ^58.0.6
+    expo-server: ^58.1.0
+    expo-status-bar: ^58.0.5
+    nanoid: ^3.3.18
+    react-fast-compare: ^3.2.2
+    react-is: ^19.1.0
+    react-native-drawer-layout: ^4.2.12
+    react-native-screens: ^4.30.1 || ^5.0.0-beta.1
+    server-only: ^0.0.1
+    sf-symbols-typescript: ^2.1.0
+    standard-navigation: ^0.0.5
+  peerDependencies:
+    "@expo/log-box": ^58.0.15
+    "@expo/metro-runtime": ^58.0.17
+    "@expo/ui": ^58.0.30
+    "@react-native-masked-view/masked-view": ^0.3.2
+    "@testing-library/react-native": ">= 14.0.0"
+    expo: "*"
+    expo-constants: ^58.0.16
+    expo-linking: ^58.0.17
+    expo-symbols: ^58.0.5
+    react: "*"
+    react-dom: "*"
+    react-native: "*"
+    react-native-gesture-handler: "*"
+    react-native-reanimated: "*"
+    react-native-safe-area-context: ">= 5.4.0"
+    react-native-screens: ^4.30.1 || ^5.0.0-beta.1
+    react-native-web: "*"
+    react-native-worklets: "*"
+    react-server-dom-webpack: ~19.0.4 || ~19.1.5 || ~19.2.4 || ~19.3.0
+  peerDependenciesMeta:
+    "@expo/ui":
+      optional: true
+    "@react-native-masked-view/masked-view":
+      optional: true
+    "@testing-library/react-native":
+      optional: true
+    expo-symbols:
+      optional: true
+    react-dom:
+      optional: true
+    react-native-gesture-handler:
+      optional: true
+    react-native-reanimated:
+      optional: true
+    react-native-web:
+      optional: true
+    react-native-worklets:
+      optional: true
+    react-server-dom-webpack:
+      optional: true
+  checksum: 61725801807b39c55907fd3354d1b05acb0b76d0e799f4af3e5b155a5a87cf244f336e1120ae2c473243e1c05d6ae428f3be0e7df6d3b624d564f5d1844526e4
+  languageName: node
+  linkType: hard
+
+"expo-screen-orientation@npm:58.0.4":
   version: 58.0.4
   resolution: "expo-screen-orientation@npm:58.0.4"
   peerDependencies:
     expo: "*"
     react-native: "*"
   checksum: b334a5954099f984a1d2cf0a31d8ee632f0f83be0f4bbf6da31970f925254353f4465918b416fe3855ef13c52b6ea77f592fb2da896c84b305d5954d5d4463d2
+  languageName: node
+  linkType: hard
+
+"expo-screen-orientation@patch:expo-screen-orientation@npm%3A58.0.4#./.yarn/patches/expo-screen-orientation-npm-58.0.4-3e0ca2d316.patch::locator=%40rive-app%2Freact-native%40workspace%3A.":
+  version: 58.0.4
+  resolution: "expo-screen-orientation@patch:expo-screen-orientation@npm%3A58.0.4#./.yarn/patches/expo-screen-orientation-npm-58.0.4-3e0ca2d316.patch::version=58.0.4&hash=5030ce&locator=%40rive-app%2Freact-native%40workspace%3A."
+  peerDependencies:
+    expo: "*"
+    react-native: "*"
+  checksum: c8ffa7173712242c1ff42bf11061d553c6df0e75f13da6c7d9c9a6a007a148c1fcfb498ddc0d4ac59b0a850d495c0373a570fcd89132c13c5e95cc1547d7f2c5
   languageName: node
   linkType: hard
 
@@ -12347,7 +12445,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"react-native-gesture-handler@npm:~3.3.0":
+"react-native-gesture-handler@npm:3.3.0":
   version: 3.3.0
   resolution: "react-native-gesture-handler@npm:3.3.0"
   dependencies:
@@ -12357,6 +12455,19 @@ __metadata:
     react: "*"
     react-native: "*"
   checksum: 610434a26ff7a9214ffbc6e361eb8f01287541168dff11bbfa1313b1f57af79e7dec3a9ed28838d75bca71bbeb315d0a5d64d01a5639cdbf75dfb37a5f0fea92
+  languageName: node
+  linkType: hard
+
+"react-native-gesture-handler@patch:react-native-gesture-handler@npm%3A3.3.0#./.yarn/patches/react-native-gesture-handler-npm-3.3.0-9352fe3ab0.patch::locator=%40rive-app%2Freact-native%40workspace%3A.":
+  version: 3.3.0
+  resolution: "react-native-gesture-handler@patch:react-native-gesture-handler@npm%3A3.3.0#./.yarn/patches/react-native-gesture-handler-npm-3.3.0-9352fe3ab0.patch::version=3.3.0&hash=f64b5a&locator=%40rive-app%2Freact-native%40workspace%3A."
+  dependencies:
+    "@types/react-test-renderer": ^19.1.0
+    invariant: ^2.2.4
+  peerDependencies:
+    react: "*"
+    react-native: "*"
+  checksum: 055a0e4090ff28370a99de8dd6664cddcd5e19db4a80b43b4bb94de3e4b8152a01e2cc091f268eb13c33230afa22c6bd8b455b94836f4113ed4e38ffefed2291
   languageName: node
   linkType: hard
 
@@ -12423,20 +12534,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"react-native-screens@npm:^4.30.1 || ^5.0.0-beta.1":
-  version: 5.0.0-beta.2
-  resolution: "react-native-screens@npm:5.0.0-beta.2"
-  dependencies:
-    react-freeze: ^1.0.0
-    warn-once: ^0.1.0
-  peerDependencies:
-    react: "*"
-    react-native: "*"
-  checksum: 11c5af59376d6c14f71da3252f0c698c617b90f984982f672d69e74c3d64e53bce943429482df39c630c5cb1dae9557773c8c47fdb5443783fc7cb871fc7b926
-  languageName: node
-  linkType: hard
-
-"react-native-screens@npm:~4.30.1":
+"react-native-screens@npm:4.30.1":
   version: 4.30.1
   resolution: "react-native-screens@npm:4.30.1"
   dependencies:
@@ -12446,6 +12544,19 @@ __metadata:
     react: "*"
     react-native: "*"
   checksum: 04e1ee936cb3f50074ada1498bebd5ccbaa6654e3a28fa1d5dde9f8458381343d8c1014d17e85fda8a3d36a96ecfae72872a583f84f7c23ad0eb2c5d2654cdc2
+  languageName: node
+  linkType: hard
+
+"react-native-screens@patch:react-native-screens@npm%3A4.30.1#./.yarn/patches/react-native-screens-npm-4.30.1-9fbc94c33e.patch::locator=%40rive-app%2Freact-native%40workspace%3A.":
+  version: 4.30.1
+  resolution: "react-native-screens@patch:react-native-screens@npm%3A4.30.1#./.yarn/patches/react-native-screens-npm-4.30.1-9fbc94c33e.patch::version=4.30.1&hash=cec9a9&locator=%40rive-app%2Freact-native%40workspace%3A."
+  dependencies:
+    react-freeze: ^1.0.0
+    warn-once: ^0.1.0
+  peerDependencies:
+    react: "*"
+    react-native: "*"
+  checksum: 3e7fd38d7302f75b70eb7177c6d2f6d5873b381c48695071d365422056cc07e07ce58c76caddf94c17dc3212f18233c07714ce6e06c8e974484fd8f67d2e0a79
   languageName: node
   linkType: hard
 

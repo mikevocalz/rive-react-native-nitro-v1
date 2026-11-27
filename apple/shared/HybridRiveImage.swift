@@ -1,14 +1,15 @@
+import Foundation
 import NitroModules
 import RiveRuntime
 
-class HybridRiveImage: HybridRiveImageSpec {
+final class HybridRiveImage: HybridRiveImageSpec {
   let renderImage: RiveRenderImage
   let rawData: Data
 
-  init(renderImage: RiveRenderImage, rawData: Data) {
+  init(renderImage: RiveRenderImage, rawData: Data) throws {
     self.renderImage = renderImage
     self.rawData = rawData
-    super.init()
+    try super.init()
   }
 
   var byteSize: Double {

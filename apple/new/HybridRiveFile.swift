@@ -1,19 +1,23 @@
 import RiveRuntime
 import NitroModules
 
-class HybridRiveFile: HybridRiveFileSpec {
+// `@unchecked Sendable`: the Promise closures capture it. `file` and `worker` are set at
+// creation and cleared only by dispose(), which JS calls after it stops using the file, the
+// same lifetime contract 0.5.20 had.
+final class HybridRiveFile: HybridRiveFileSpec, @unchecked Sendable {
   var file: File?
   var worker: Worker?
   private var registeredAssets: [RegisteredAsset] = []
 
-  override init() {
-    super.init()
+  override init() throws {
+    try super.init()
   }
 
-  init(file: File, worker: Worker, registeredAssets: [RegisteredAsset] = []) {
+  init(file: File, worker: Worker, registeredAssets: [RegisteredAsset] = []) throws {
     self.file = file
     self.worker = worker
     self.registeredAssets = registeredAssets
+    try super.init()
   }
 
   // Deprecated: Use getViewModelNamesAsync instead
@@ -29,9 +33,9 @@ class HybridRiveFile: HybridRiveFileSpec {
     }
   }
 
-  func getViewModelNamesAsync() throws -> Promise<[String]> {
-    guard let file = file else { return Promise.resolved(withResult: []) }
-    return Promise.async {
+  func getViewModelNamesAsync() throws -> any Promise<[String]> {
+    guard let file = file else { return .resolved(with: []) }
+    return .async {
       try await file.getViewModelNames()
     }
   }
@@ -44,7 +48,7 @@ class HybridRiveFile: HybridRiveFileSpec {
       let names = try await file.getViewModelNames()
       guard let idx = Int(exactly: index.rounded()) else { return nil }
       guard idx >= 0 && idx < names.count else { return nil }
-      return HybridViewModel(file: file, vmName: names[idx], worker: worker)
+      return try HybridViewModel(file: file, vmName: names[idx], worker: worker)
     }
   }
 
@@ -54,7 +58,7 @@ class HybridRiveFile: HybridRiveFileSpec {
       let names = try await file.getViewModelNames()
       guard names.contains(name) else { return nil }
     }
-    return HybridViewModel(file: file, vmName: name, worker: worker)
+    return try HybridViewModel(file: file, vmName: name, worker: worker)
   }
 
   // Deprecated: Use viewModelByNameAsync instead
@@ -63,9 +67,9 @@ class HybridRiveFile: HybridRiveFileSpec {
     return try blockingAsync { try await self.viewModelByNameImpl(name: name, validate: true) }
   }
 
-  func viewModelByNameAsync(name: String, validate: Bool?) throws -> Promise<(any HybridViewModelSpec)?> {
+  func viewModelByNameAsync(name: String, validate: Bool?) throws -> any Promise<(any HybridViewModelSpec)?> {
     let shouldValidate = validate ?? true
-    return Promise.async { try await self.viewModelByNameImpl(name: name, validate: shouldValidate) }
+    return .async { try await self.viewModelByNameImpl(name: name, validate: shouldValidate) }
   }
 
   private func defaultArtboardViewModelImpl(artboardBy: ArtboardBy?) async throws -> (any HybridViewModelSpec)? {
@@ -97,7 +101,7 @@ class HybridRiveFile: HybridRiveFileSpec {
     // isn't a silently blank screen.
     do {
       let vmInfo = try await file.getDefaultViewModelInfo(for: artboard)
-      return HybridViewModel(file: file, vmName: vmInfo.viewModelName, worker: worker)
+      return try HybridViewModel(file: file, vmName: vmInfo.viewModelName, worker: worker)
     } catch is CancellationError {
       throw CancellationError()
     } catch {
@@ -112,8 +116,8 @@ class HybridRiveFile: HybridRiveFileSpec {
     return try blockingAsync { try await self.defaultArtboardViewModelImpl(artboardBy: artboardBy) }
   }
 
-  func defaultArtboardViewModelAsync(artboardBy: ArtboardBy?) throws -> Promise<(any HybridViewModelSpec)?> {
-    return Promise.async { try await self.defaultArtboardViewModelImpl(artboardBy: artboardBy) }
+  func defaultArtboardViewModelAsync(artboardBy: ArtboardBy?) throws -> any Promise<(any HybridViewModelSpec)?> {
+    return .async { try await self.defaultArtboardViewModelImpl(artboardBy: artboardBy) }
   }
 
   // Deprecated: Use getArtboardCountAsync instead
@@ -129,9 +133,9 @@ class HybridRiveFile: HybridRiveFileSpec {
     }
   }
 
-  func getArtboardCountAsync() throws -> Promise<Double> {
-    guard let file = file else { return Promise.resolved(withResult: 0) }
-    return Promise.async {
+  func getArtboardCountAsync() throws -> any Promise<Double> {
+    guard let file = file else { return .resolved(with: 0) }
+    return .async {
       let names = try await file.getArtboardNames()
       return Double(names.count)
     }
@@ -149,27 +153,27 @@ class HybridRiveFile: HybridRiveFileSpec {
     }
   }
 
-  func getArtboardNamesAsync() throws -> Promise<[String]> {
-    guard let file = file else { return Promise.resolved(withResult: []) }
-    return Promise.async {
+  func getArtboardNamesAsync() throws -> any Promise<[String]> {
+    guard let file = file else { return .resolved(with: []) }
+    return .async {
       try await file.getArtboardNames()
     }
   }
 
   func getBindableArtboard(name: String) throws -> any HybridBindableArtboardSpec {
     guard let file = file else {
-      throw RuntimeError.error(withMessage: "No file available for getBindableArtboard")
+      throw RuntimeError("No file available for getBindableArtboard")
     }
-    return HybridBindableArtboard(name: name, file: file)
+    return try HybridBindableArtboard(name: name, file: file)
   }
 
   func updateReferencedAssets(referencedAssets: ReferencedAssetsType) {
     RCTLogWarn("[Rive] updateReferencedAssets is not supported — already-rendered artboards cannot be updated. Supply assets via referencedAssets at load time instead.")
   }
 
-  func getEnums() throws -> Promise<[RiveEnumDefinition]> {
-    guard let file = file else { return Promise.resolved(withResult: []) }
-    return Promise.async {
+  func getEnums() throws -> any Promise<[RiveEnumDefinition]> {
+    guard let file = file else { return .resolved(with: []) }
+    return .async {
       let viewModelEnums = try await file.getViewModelEnums()
       return viewModelEnums.map { vmEnum in
         RiveEnumDefinition(name: vmEnum.name, values: vmEnum.values)

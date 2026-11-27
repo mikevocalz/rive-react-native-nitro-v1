@@ -3,7 +3,9 @@ import RiveRuntime
 
 typealias ReferencedAssetCache = [String: RiveFileAsset]
 
-class HybridRiveFile: HybridRiveFileSpec, RiveViewSource {
+// `@unchecked Sendable`: main-thread Promise closures capture it; its state is set at load time and read on the
+// main thread, and dispose() clears it after JS stops using the file, as in 0.5.20.
+final class HybridRiveFile: HybridRiveFileSpec, RiveViewSource, @unchecked Sendable {
   var riveFile: RiveFile?
   var referencedAssetCache: ReferencedAssetCache?
   var assetLoader: ReferencedAssetLoader?
@@ -39,12 +41,12 @@ class HybridRiveFile: HybridRiveFileSpec, RiveViewSource {
   func viewModelByIndex(index: Double) throws -> (any HybridViewModelSpec)? {
     guard index >= 0 else { return nil }
     guard let vm = riveFile?.viewModel(at: UInt(index)) else { return nil }
-    return HybridViewModel(viewModel: vm)
+    return try HybridViewModel(viewModel: vm)
   }
 
   func viewModelByName(name: String) throws -> (any HybridViewModelSpec)? {
     guard let vm = riveFile?.viewModelNamed(name) else { return nil }
-    return HybridViewModel(viewModel: vm)
+    return try HybridViewModel(viewModel: vm)
   }
 
   func defaultArtboardViewModel(artboardBy: ArtboardBy?) throws -> (any HybridViewModelSpec)? {
@@ -68,7 +70,7 @@ class HybridRiveFile: HybridRiveFileSpec, RiveViewSource {
 
     guard let artboard = artboard,
           let vm = file.defaultViewModel(for: artboard) else { return nil }
-    return HybridViewModel(viewModel: vm)
+    return try HybridViewModel(viewModel: vm)
   }
 
   var artboardCount: Double {
@@ -87,7 +89,7 @@ class HybridRiveFile: HybridRiveFileSpec, RiveViewSource {
         userInfo: [NSLocalizedDescriptionKey: "Artboard '\(name)' not found"]
       )
     }
-    return HybridBindableArtboard(bindableArtboard: bindable)
+    return try HybridBindableArtboard(bindableArtboard: bindable)
   }
 
   // The *Async lookups run on the main thread (not Nitro's pool): they walk
@@ -95,8 +97,8 @@ class HybridRiveFile: HybridRiveFileSpec, RiveViewSource {
   // legacy runtime has no internal synchronization — off-main access is the
   // race class of issue #297. "Async" here means "doesn't block the JS
   // thread", matching HybridViewModel's create*InstanceAsync.
-  func getViewModelNamesAsync() throws -> Promise<[String]> {
-    return Promise.onMain {
+  func getViewModelNamesAsync() throws -> any Promise<[String]> {
+    return .parallel(.main) {
       guard let file = self.riveFile else { return [] }
       let count = file.viewModelCount
       var names: [String] = []
@@ -109,20 +111,20 @@ class HybridRiveFile: HybridRiveFileSpec, RiveViewSource {
     }
   }
 
-  func viewModelByNameAsync(name: String, validate: Bool?) throws -> Promise<(any HybridViewModelSpec)?> {
-    return Promise.onMain { try self.viewModelByName(name: name) }
+  func viewModelByNameAsync(name: String, validate: Bool?) throws -> any Promise<(any HybridViewModelSpec)?> {
+    return .parallel(.main) { try self.viewModelByName(name: name) }
   }
 
-  func defaultArtboardViewModelAsync(artboardBy: ArtboardBy?) throws -> Promise<(any HybridViewModelSpec)?> {
-    return Promise.onMain { try self.defaultArtboardViewModel(artboardBy: artboardBy) }
+  func defaultArtboardViewModelAsync(artboardBy: ArtboardBy?) throws -> any Promise<(any HybridViewModelSpec)?> {
+    return .parallel(.main) { try self.defaultArtboardViewModel(artboardBy: artboardBy) }
   }
 
-  func getArtboardCountAsync() throws -> Promise<Double> {
-    return Promise.onMain { self.artboardCount }
+  func getArtboardCountAsync() throws -> any Promise<Double> {
+    return .parallel(.main) { self.artboardCount }
   }
 
-  func getArtboardNamesAsync() throws -> Promise<[String]> {
-    return Promise.onMain { self.artboardNames }
+  func getArtboardNamesAsync() throws -> any Promise<[String]> {
+    return .parallel(.main) { self.artboardNames }
   }
 
   func updateReferencedAssets(referencedAssets: ReferencedAssetsType) {
@@ -156,8 +158,8 @@ class HybridRiveFile: HybridRiveFileSpec, RiveViewSource {
     }
   }
 
-  func getEnums() throws -> Promise<[RiveEnumDefinition]> {
-    return Promise.async {
+  func getEnums() throws -> any Promise<[RiveEnumDefinition]> {
+    return .async {
       throw NSError(
         domain: "RiveError",
         code: 1,

@@ -1,5 +1,7 @@
 import Foundation
+import NitroModules
 import RiveRuntime
+import UIKit
 
 /// Protocol for Rive property types that support listener management
 protocol RivePropertyWithListeners: AnyObject {
@@ -67,36 +69,43 @@ extension ListPropertyType: RivePropertyWithListeners {
 }
 
 /// Helper class for managing ViewModel property listeners
-class PropertyListenerHelper<PropertyType: RivePropertyWithListeners> {
-  private var listenerIds: [UUID] = []
-  weak var property: PropertyType?
+///
+/// `@unchecked Sendable`: the removal callback it hands to JS captures it. `property` is set
+/// once and only used inside `MainThread.run`, and `listenerIds` is lock-guarded, because JS
+/// can add and remove listeners from more than one runtime thread.
+final class PropertyListenerHelper<PropertyType: RivePropertyWithListeners>: @unchecked Sendable {
+  private let listenerIds = Locked<[UUID]>([])
+  private weak var property: PropertyType?
 
   init(property: PropertyType) {
     self.property = property
   }
 
   /// Adds a listener to the property and returns a removal function for cleanup
-  func addListener(_ callback: @escaping (PropertyType.ListenerValueType) -> Void) -> () -> Void {
+  func addListener(_ callback: @escaping (PropertyType.ListenerValueType) -> Void) -> any Callback<(), Void> {
     guard let property = property else {
-      return {}
+      return .native {}
     }
     let id = MainThread.run { property.addListener(callback) }
-    listenerIds.append(id)
-    return { [weak self, weak property] in
-      guard let property = property else { return }
-      MainThread.run { property.removeListener(id) }
-      self?.listenerIds.removeAll { $0 == id }
+    listenerIds.withLock { $0.append(id) }
+    return .native { [weak self] in
+      guard let self else { return }
+      MainThread.run { self.property?.removeListener(id) }
+      self.listenerIds.withLock { $0.removeAll { $0 == id } }
     }
   }
 
   func removeListeners() throws {
     guard let property = property else { return }
+    let ids = listenerIds.withLock { ids in
+      defer { ids.removeAll() }
+      return ids
+    }
     MainThread.run {
-      for id in listenerIds {
+      for id in ids {
         property.removeListener(id)
       }
     }
-    listenerIds.removeAll()
   }
 
   func dispose() throws {
@@ -113,7 +122,7 @@ protocol ValuedPropertyProtocol<ValueType> {
   var property: PropertyType! { get }
   var helper: PropertyListenerHelper<PropertyType> { get }
 
-  func addListener(onChanged: @escaping (ValueType) -> Void) throws -> () -> Void
+  func addListener(onChanged: any Callback<(ValueType), Void>) throws -> any Callback<(), Void>
   func removeListeners() throws
   func dispose() throws
 }
@@ -131,7 +140,7 @@ extension ValuedPropertyProtocol {
 
 /// Automatic addListener() ONLY when ListenerValueType == ValueType (no conversion needed)
 extension ValuedPropertyProtocol where PropertyType.ListenerValueType == ValueType {
-  func addListener(onChanged: @escaping (ValueType) -> Void) throws -> () -> Void {
-    return helper.addListener(onChanged)
+  func addListener(onChanged: any Callback<(ValueType), Void>) throws -> any Callback<(), Void> {
+    return helper.addListener { value in onChanged.callAndForget(value) }
   }
 }

@@ -1,13 +1,16 @@
 import NitroModules
 import RiveRuntime
 
-class HybridViewModelListProperty: HybridViewModelListPropertySpec, ValuedPropertyProtocol {
+// `@unchecked Sendable`: main-thread Promise closures capture it; `property` is set at init
+// and only touched on the main thread.
+final class HybridViewModelListProperty: HybridViewModelListPropertySpec, ValuedPropertyProtocol, @unchecked Sendable {
   var property: ListPropertyType!
-  lazy var helper = PropertyListenerHelper(property: property!)
+  let helper: PropertyListenerHelper<ListPropertyType>
 
-  init(property: ListPropertyType) {
+  init(property: ListPropertyType) throws {
     self.property = property
-    super.init()
+    self.helper = PropertyListenerHelper(property: property)
+    try super.init()
   }
 
   var length: Double {
@@ -17,7 +20,7 @@ class HybridViewModelListProperty: HybridViewModelListPropertySpec, ValuedProper
   func getInstanceAt(index: Double) throws -> (any HybridViewModelInstanceSpec)? {
     MainThread.run { () -> (any HybridViewModelInstanceSpec)? in
       guard let instance = property.instance(at: Int32(index)) else { return nil }
-      return HybridViewModelInstance(viewModelInstance: instance)
+      return try HybridViewModelInstance(viewModelInstance: instance)
     }
   }
 
@@ -61,35 +64,35 @@ class HybridViewModelListProperty: HybridViewModelListPropertySpec, ValuedProper
     }
   }
 
-  func getLengthAsync() throws -> Promise<Double> {
-    return Promise.onMain { self.length }
+  func getLengthAsync() throws -> any Promise<Double> {
+    return .parallel(.main) { self.length }
   }
 
-  func getInstanceAtAsync(index: Double) throws -> Promise<(any HybridViewModelInstanceSpec)?> {
-    return Promise.onMain { try self.getInstanceAt(index: index) }
+  func getInstanceAtAsync(index: Double) throws -> any Promise<(any HybridViewModelInstanceSpec)?> {
+    return .parallel(.main) { try self.getInstanceAt(index: index) }
   }
 
-  func addInstanceAsync(instance: any HybridViewModelInstanceSpec) throws -> Promise<Void> {
-    return Promise.onMain { try self.addInstance(instance: instance) }
+  func addInstanceAsync(instance: any HybridViewModelInstanceSpec) throws -> any Promise<Void> {
+    return .parallel(.main) { try self.addInstance(instance: instance) }
   }
 
-  func addInstanceAtAsync(instance: any HybridViewModelInstanceSpec, index: Double) throws -> Promise<Void> {
-    return Promise.onMain { let _ = try self.addInstanceAt(instance: instance, index: index) }
+  func addInstanceAtAsync(instance: any HybridViewModelInstanceSpec, index: Double) throws -> any Promise<Void> {
+    return .parallel(.main) { let _ = try self.addInstanceAt(instance: instance, index: index) }
   }
 
-  func removeInstanceAsync(instance: any HybridViewModelInstanceSpec) throws -> Promise<Void> {
-    return Promise.onMain { try self.removeInstance(instance: instance) }
+  func removeInstanceAsync(instance: any HybridViewModelInstanceSpec) throws -> any Promise<Void> {
+    return .parallel(.main) { try self.removeInstance(instance: instance) }
   }
 
-  func removeInstanceAtAsync(index: Double) throws -> Promise<Void> {
-    return Promise.onMain { try self.removeInstanceAt(index: index) }
+  func removeInstanceAtAsync(index: Double) throws -> any Promise<Void> {
+    return .parallel(.main) { try self.removeInstanceAt(index: index) }
   }
 
-  func swapAsync(index1: Double, index2: Double) throws -> Promise<Void> {
-    return Promise.onMain { let _ = try self.swap(index1: index1, index2: index2) }
+  func swapAsync(index1: Double, index2: Double) throws -> any Promise<Void> {
+    return .parallel(.main) { let _ = try self.swap(index1: index1, index2: index2) }
   }
 
-  func addListener(onChanged: @escaping () -> Void) throws -> () -> Void {
-    helper.addListener({ _ in onChanged() })
+  func addListener(onChanged: any Callback<(), Void>) throws -> any Callback<(), Void> {
+    helper.addListener({ _ in onChanged.callAndForget() })
   }
 }

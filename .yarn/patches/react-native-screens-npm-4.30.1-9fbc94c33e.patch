@@ -1,0 +1,907 @@
+diff --git a/Package.swift b/Package.swift
+new file mode 100644
+index 0000000000000000000000000000000000000000..84752b2cea53e7a33f8b3ee31b0ec9aa77eaa86e
+--- /dev/null
++++ b/Package.swift
+@@ -0,0 +1,255 @@
++// swift-tools-version: 6.0
++// Scaffolded by `react-native spm scaffold` (format 20), then edited: the podspec maps
++// common/cpp headers to <rnscreens/...>, so common/cpp/react/renderer/components is a header
++// search path, and publicHeadersPath is include/, which lays the public headers out as
++// CocoaPods did (see include/RNScreens.h). No scaffold marker: a re-scaffold skips it.
++// Cache slot: 0.88.1/dual-flavor
++// Edit the contents below if needed and re-run `npx patch-package <dep-name>`
++// to persist across `npm install`. To regenerate from the podspec, remove
++// this file (or just this marker) and re-run `npx react-native spm scaffold`.
++//
++// Package references are plain relative paths, computed when this file was
++// scaffolded. They stay correct because the file is re-scaffolded per app
++// and cache slot, and any node_modules relayout reinstalls this package
++// (dropping the file) anyway.
++
++import PackageDescription
++
++let package = Package(
++    name: "RNScreens",
++    platforms: [.iOS("16.4")],
++    products: [
++        .library(name: "RNScreens", targets: ["RNScreens"]),
++    ],
++    dependencies: [
++        .package(name: "ReactNative", path: "../../../../xcframeworks"),
++        .package(name: "React-GeneratedCode", path: "../../../ios"),
++    ],
++    targets: [
++        .target(
++            name: "RNScreens",
++            dependencies: [.product(name: "ReactHeaders", package: "ReactNative"), .product(name: "ReactNativeHeaders", package: "ReactNative"), .product(name: "ReactNativeDependenciesHeaders", package: "ReactNative"), .product(name: "ReactAppHeaders", package: "React-GeneratedCode")],
++            path: ".",
++            sources: [
++                "common/cpp/react/renderer/components/rnscreens/FrameCorrectionModes.h",
++                "common/cpp/react/renderer/components/rnscreens/RNSFormSheetHostComponentDescriptor.h",
++                "common/cpp/react/renderer/components/rnscreens/RNSFormSheetHostShadowNode.cpp",
++                "common/cpp/react/renderer/components/rnscreens/RNSFormSheetHostShadowNode.h",
++                "common/cpp/react/renderer/components/rnscreens/RNSFormSheetHostState.cpp",
++                "common/cpp/react/renderer/components/rnscreens/RNSFormSheetHostState.h",
++                "common/cpp/react/renderer/components/rnscreens/RNSFullWindowOverlayComponentDescriptor.h",
++                "common/cpp/react/renderer/components/rnscreens/RNSFullWindowOverlayShadowNode.cpp",
++                "common/cpp/react/renderer/components/rnscreens/RNSFullWindowOverlayShadowNode.h",
++                "common/cpp/react/renderer/components/rnscreens/RNSFullWindowOverlayState.h",
++                "common/cpp/react/renderer/components/rnscreens/RNSModalScreenComponentDescriptor.h",
++                "common/cpp/react/renderer/components/rnscreens/RNSModalScreenShadowNode.cpp",
++                "common/cpp/react/renderer/components/rnscreens/RNSModalScreenShadowNode.h",
++                "common/cpp/react/renderer/components/rnscreens/RNSSafeAreaViewComponentDescriptor.h",
++                "common/cpp/react/renderer/components/rnscreens/RNSSafeAreaViewShadowNode.cpp",
++                "common/cpp/react/renderer/components/rnscreens/RNSSafeAreaViewShadowNode.h",
++                "common/cpp/react/renderer/components/rnscreens/RNSSafeAreaViewState.cpp",
++                "common/cpp/react/renderer/components/rnscreens/RNSSafeAreaViewState.h",
++                "common/cpp/react/renderer/components/rnscreens/RNSScreenComponentDescriptor.h",
++                "common/cpp/react/renderer/components/rnscreens/RNSScreenShadowNode.cpp",
++                "common/cpp/react/renderer/components/rnscreens/RNSScreenShadowNode.h",
++                "common/cpp/react/renderer/components/rnscreens/RNSScreenShadowNodeCommitHook.cpp",
++                "common/cpp/react/renderer/components/rnscreens/RNSScreenShadowNodeCommitHook.h",
++                "common/cpp/react/renderer/components/rnscreens/RNSScreenStackHeaderConfigComponentDescriptor.h",
++                "common/cpp/react/renderer/components/rnscreens/RNSScreenStackHeaderConfigShadowNode.cpp",
++                "common/cpp/react/renderer/components/rnscreens/RNSScreenStackHeaderConfigShadowNode.h",
++                "common/cpp/react/renderer/components/rnscreens/RNSScreenStackHeaderConfigState.cpp",
++                "common/cpp/react/renderer/components/rnscreens/RNSScreenStackHeaderConfigState.h",
++                "common/cpp/react/renderer/components/rnscreens/RNSScreenStackHeaderSubviewComponentDescriptor.h",
++                "common/cpp/react/renderer/components/rnscreens/RNSScreenStackHeaderSubviewShadowNode.cpp",
++                "common/cpp/react/renderer/components/rnscreens/RNSScreenStackHeaderSubviewShadowNode.h",
++                "common/cpp/react/renderer/components/rnscreens/RNSScreenStackHeaderSubviewState.cpp",
++                "common/cpp/react/renderer/components/rnscreens/RNSScreenStackHeaderSubviewState.h",
++                "common/cpp/react/renderer/components/rnscreens/RNSScreenState.cpp",
++                "common/cpp/react/renderer/components/rnscreens/RNSScreenState.h",
++                "common/cpp/react/renderer/components/rnscreens/RNSSplitScreenComponentDescriptor.h",
++                "common/cpp/react/renderer/components/rnscreens/RNSSplitScreenShadowNode.cpp",
++                "common/cpp/react/renderer/components/rnscreens/RNSSplitScreenShadowNode.h",
++                "common/cpp/react/renderer/components/rnscreens/RNSSplitScreenState.h",
++                "common/cpp/react/renderer/components/rnscreens/RNSStackHeaderConfigComponentDescriptor.h",
++                "common/cpp/react/renderer/components/rnscreens/RNSStackHeaderConfigShadowNode.cpp",
++                "common/cpp/react/renderer/components/rnscreens/RNSStackHeaderConfigShadowNode.h",
++                "common/cpp/react/renderer/components/rnscreens/RNSStackHeaderConfigState.cpp",
++                "common/cpp/react/renderer/components/rnscreens/RNSStackHeaderConfigState.h",
++                "common/cpp/react/renderer/components/rnscreens/RNSStackHeaderItemComponentDescriptor.h",
++                "common/cpp/react/renderer/components/rnscreens/RNSStackHeaderItemShadowNode.cpp",
++                "common/cpp/react/renderer/components/rnscreens/RNSStackHeaderItemShadowNode.h",
++                "common/cpp/react/renderer/components/rnscreens/RNSStackHeaderItemState.cpp",
++                "common/cpp/react/renderer/components/rnscreens/RNSStackHeaderItemState.h",
++                "common/cpp/react/renderer/components/rnscreens/RNSStackHeaderSubviewComponentDescriptor.h",
++                "common/cpp/react/renderer/components/rnscreens/RNSStackHeaderSubviewShadowNode.cpp",
++                "common/cpp/react/renderer/components/rnscreens/RNSStackHeaderSubviewShadowNode.h",
++                "common/cpp/react/renderer/components/rnscreens/RNSStackHeaderSubviewState.cpp",
++                "common/cpp/react/renderer/components/rnscreens/RNSStackHeaderSubviewState.h",
++                "common/cpp/react/renderer/components/rnscreens/RNSStackScreenComponentDescriptor.h",
++                "common/cpp/react/renderer/components/rnscreens/RNSStackScreenShadowNode.cpp",
++                "common/cpp/react/renderer/components/rnscreens/RNSStackScreenShadowNode.h",
++                "common/cpp/react/renderer/components/rnscreens/RNSStackScreenState.cpp",
++                "common/cpp/react/renderer/components/rnscreens/RNSStackScreenState.h",
++                "common/cpp/react/renderer/components/rnscreens/RNSTabsBottomAccessoryComponentDescriptor.h",
++                "common/cpp/react/renderer/components/rnscreens/RNSTabsBottomAccessoryShadowNode.cpp",
++                "common/cpp/react/renderer/components/rnscreens/RNSTabsBottomAccessoryShadowNode.h",
++                "common/cpp/react/renderer/components/rnscreens/RNSTabsBottomAccessoryState.h",
++                "common/cpp/react/renderer/components/rnscreens/RNSTabsHostComponentDescriptor.h",
++                "common/cpp/react/renderer/components/rnscreens/RNSTabsHostShadowNode.cpp",
++                "common/cpp/react/renderer/components/rnscreens/RNSTabsHostShadowNode.h",
++                "common/cpp/react/renderer/components/rnscreens/RNSTabsHostState.cpp",
++                "common/cpp/react/renderer/components/rnscreens/RNSTabsHostState.h",
++                "common/cpp/react/renderer/components/rnscreens/utils/RectUtil.h",
++                "cpp/RNSScreenRemovalListener.cpp",
++                "cpp/RNSScreenRemovalListener.h",
++                "cpp/RNScreensTurboModule.cpp",
++                "cpp/RNScreensTurboModule.h",
++                "ios/RCTImageComponentView+RNSScreenStackHeaderConfig.h",
++                "ios/RCTImageComponentView+RNSScreenStackHeaderConfig.mm",
++                "ios/RNSBarButtonItem.h",
++                "ios/RNSBarButtonItem.mm",
++                "ios/RNSConvert.h",
++                "ios/RNSConvert.mm",
++                "ios/RNSEnums.h",
++                "ios/RNSFullWindowOverlay.h",
++                "ios/RNSFullWindowOverlay.mm",
++                "ios/RNSModalScreen.h",
++                "ios/RNSModalScreen.mm",
++                "ios/RNSModule.h",
++                "ios/RNSModule.mm",
++                "ios/RNSNavigationBar.h",
++                "ios/RNSNavigationBar.mm",
++                "ios/RNSOrientationProviding.h",
++                "ios/RNSPercentDrivenInteractiveTransition.h",
++                "ios/RNSPercentDrivenInteractiveTransition.mm",
++                "ios/RNSReactMountingTransactionObserving.h",
++                "ios/RNSScreen.h",
++                "ios/RNSScreen.mm",
++                "ios/RNSScreenContainer.h",
++                "ios/RNSScreenContainer.mm",
++                "ios/RNSScreenContentWrapper.h",
++                "ios/RNSScreenContentWrapper.mm",
++                "ios/RNSScreenFooter.h",
++                "ios/RNSScreenFooter.mm",
++                "ios/RNSScreenNavigationContainer.h",
++                "ios/RNSScreenNavigationContainer.mm",
++                "ios/RNSScreenStack.h",
++                "ios/RNSScreenStack.mm",
++                "ios/RNSScreenStackAnimator.h",
++                "ios/RNSScreenStackAnimator.mm",
++                "ios/RNSScreenStackHeaderConfig.h",
++                "ios/RNSScreenStackHeaderConfig.mm",
++                "ios/RNSScreenStackHeaderSubview.h",
++                "ios/RNSScreenStackHeaderSubview.mm",
++                "ios/RNSScreenWindowTraits.h",
++                "ios/RNSScreenWindowTraits.mm",
++                "ios/RNSScrollViewBehaviorOverriding.h",
++                "ios/RNSSearchBar.h",
++                "ios/RNSSearchBar.mm",
++                "ios/RNScreens-Bridging-Header.h",
++                "ios/UIScrollView+RNScreens.h",
++                "ios/UIScrollView+RNScreens.mm",
++                "ios/UIViewController+RNScreens.h",
++                "ios/UIViewController+RNScreens.mm",
++                "ios/UIWindow+RNScreens.h",
++                "ios/UIWindow+RNScreens.mm",
++                "ios/bridging/RNSReactBaseView.h",
++                "ios/bridging/RNSReactBaseView.mm",
++                "ios/conversion/RNSConversions-Fabric.mm",
++                "ios/conversion/RNSConversions-ScrollViewMarker.h",
++                "ios/conversion/RNSConversions-ScrollViewMarker.mm",
++                "ios/conversion/RNSConversions-SplitView.mm",
++                "ios/conversion/RNSConversions-Stack.h",
++                "ios/conversion/RNSConversions-Stack.mm",
++                "ios/conversion/RNSConversions-Tabs.mm",
++                "ios/conversion/RNSConversions.h",
++                "ios/conversion/RNSConversions.mm",
++                "ios/conversion/always_false.h",
++                "ios/events/RNSHeaderHeightChangeEvent.h",
++                "ios/events/RNSHeaderHeightChangeEvent.mm",
++                "ios/events/RNSScreenViewEvent.h",
++                "ios/events/RNSScreenViewEvent.mm",
++                "ios/helpers/container/RNSContainer.h",
++                "ios/helpers/container/RNSContainerHelpers.h",
++                "ios/helpers/container/RNSContainerHelpers.mm",
++                "ios/helpers/container/RNSContainerItem.h",
++                "ios/helpers/container/RNSContainerItemSupport.h",
++                "ios/helpers/container/RNSContainerItemSupport.mm",
++                "ios/helpers/container/RNSParentContainerItemRegistry.h",
++                "ios/helpers/container/RNSParentContainerItemRegistry.mm",
++                "ios/helpers/image/RNSImageLoading.h",
++                "ios/helpers/image/RNSImageLoadingHelper.h",
++                "ios/helpers/image/RNSImageLoadingHelper.mm",
++                "ios/helpers/scroll-view/RNSContentScrollViewProviding.h",
++                "ios/helpers/scroll-view/RNSScrollEdgeEffectApplicator.h",
++                "ios/helpers/scroll-view/RNSScrollEdgeEffectApplicator.mm",
++                "ios/helpers/scroll-view/RNSScrollViewFinder.h",
++                "ios/helpers/scroll-view/RNSScrollViewFinder.mm",
++                "ios/helpers/scroll-view/RNSScrollViewHelper.h",
++                "ios/helpers/scroll-view/RNSScrollViewHelper.mm",
++                "ios/integrations/RNSDismissibleModalProtocol.h",
++                "ios/safe-area/RNSSafeAreaProviding.h",
++                "ios/safe-area/RNSSafeAreaViewComponentView.h",
++                "ios/safe-area/RNSSafeAreaViewComponentView.mm",
++                "ios/safe-area/RNSSafeAreaViewNotifications.h",
++                "ios/stubs/RNSGammaStubs.h",
++                "ios/stubs/RNSGammaStubs.mm",
++                "ios/tabs/RCTConvert+RNSTabs.h",
++                "ios/tabs/RCTConvert+RNSTabs.mm",
++                "ios/tabs/RNSTabBarAppearanceCoordinator.h",
++                "ios/tabs/RNSTabBarAppearanceCoordinator.mm",
++                "ios/tabs/RNSTabBarItemCoordinator.h",
++                "ios/tabs/RNSTabBarItemCoordinator.mm",
++                "ios/tabs/RNSTabsSpecialEffectsSupporting.h",
++                "ios/tabs/bottom-accessory/RNSTabsBottomAccessoryComponentView.h",
++                "ios/tabs/bottom-accessory/RNSTabsBottomAccessoryComponentView.mm",
++                "ios/tabs/bottom-accessory/RNSTabsBottomAccessoryContentComponentView.h",
++                "ios/tabs/bottom-accessory/RNSTabsBottomAccessoryContentComponentView.mm",
++                "ios/tabs/bottom-accessory/RNSTabsBottomAccessoryEventEmitter.h",
++                "ios/tabs/bottom-accessory/RNSTabsBottomAccessoryEventEmitter.mm",
++                "ios/tabs/bottom-accessory/RNSTabsBottomAccessoryHelper.h",
++                "ios/tabs/bottom-accessory/RNSTabsBottomAccessoryHelper.mm",
++                "ios/tabs/bottom-accessory/RNSTabsBottomAccessoryShadowStateProxy.h",
++                "ios/tabs/bottom-accessory/RNSTabsBottomAccessoryShadowStateProxy.mm",
++                "ios/tabs/bottom-accessory/RNSTabsBottomAccessoryWrapperView.h",
++                "ios/tabs/bottom-accessory/RNSTabsBottomAccessoryWrapperView.mm",
++                "ios/tabs/extensions/RNSTabsHostComponentView+RNSImageLoader.h",
++                "ios/tabs/extensions/RNSTabsHostComponentView+RNSImageLoader.mm",
++                "ios/tabs/host/RNSTabBarController.h",
++                "ios/tabs/host/RNSTabBarController.mm",
++                "ios/tabs/host/RNSTabsHostComponentView.h",
++                "ios/tabs/host/RNSTabsHostComponentView.mm",
++                "ios/tabs/host/RNSTabsHostEventEmitter.h",
++                "ios/tabs/host/RNSTabsHostEventEmitter.mm",
++                "ios/tabs/host/RNSTabsNavigationState.h",
++                "ios/tabs/host/RNSTabsNavigationState.mm",
++                "ios/tabs/host/RNSTabsNavigationStateObserverRegistry.h",
++                "ios/tabs/host/RNSTabsNavigationStateObserverRegistry.mm",
++                "ios/tabs/screen/RNSTabsScreenComponentView.h",
++                "ios/tabs/screen/RNSTabsScreenComponentView.mm",
++                "ios/tabs/screen/RNSTabsScreenEventEmitter.h",
++                "ios/tabs/screen/RNSTabsScreenEventEmitter.mm",
++                "ios/tabs/screen/RNSTabsScreenViewController.h",
++                "ios/tabs/screen/RNSTabsScreenViewController.mm",
++                "ios/utils/NSString+RNSUtility.h",
++                "ios/utils/NSString+RNSUtility.mm",
++                "ios/utils/RCTSurfaceTouchHandler+RNSUtility.h",
++                "ios/utils/RCTSurfaceTouchHandler+RNSUtility.mm",
++                "ios/utils/RNSBackBarButtonItem.h",
++                "ios/utils/RNSBackBarButtonItem.mm",
++                "ios/utils/RNSDefines.h",
++                "ios/utils/RNSLog.h",
++                "ios/utils/UINavigationBar+RNSUtility.h",
++                "ios/utils/UINavigationBar+RNSUtility.mm",
++                "ios/utils/UIView+RNSUtility.h",
++                "ios/utils/UIView+RNSUtility.mm",
++                "ios/utils/extensions/RCTImageSource+AccessHiddenMembers.h",
++            ],
++            publicHeadersPath: "include",
++            cSettings: [.headerSearchPath("common/cpp"), .headerSearchPath("common/cpp/react/renderer/components"), .headerSearchPath("common/cpp/react/renderer/components/rnscreens"), .headerSearchPath("common/cpp/react/renderer/components/rnscreens/utils"), .headerSearchPath("cpp"), .headerSearchPath("ios"), .headerSearchPath("ios/bridging"), .headerSearchPath("ios/conversion"), .headerSearchPath("ios/events"), .headerSearchPath("ios/helpers/container"), .headerSearchPath("ios/helpers/image"), .headerSearchPath("ios/helpers/scroll-view"), .headerSearchPath("ios/integrations"), .headerSearchPath("ios/safe-area"), .headerSearchPath("ios/stubs"), .headerSearchPath("ios/tabs"), .headerSearchPath("ios/tabs/bottom-accessory"), .headerSearchPath("ios/tabs/extensions"), .headerSearchPath("ios/tabs/host"), .headerSearchPath("ios/tabs/screen"), .headerSearchPath("ios/utils"), .headerSearchPath("ios/utils/extensions"), .headerSearchPath("."), .unsafeFlags(["-include", "react-native-spm-prefix.h"])],
++            cxxSettings: [.headerSearchPath("common/cpp"), .headerSearchPath("common/cpp/react/renderer/components"), .headerSearchPath("common/cpp/react/renderer/components/rnscreens"), .headerSearchPath("common/cpp/react/renderer/components/rnscreens/utils"), .headerSearchPath("cpp"), .headerSearchPath("ios"), .headerSearchPath("ios/bridging"), .headerSearchPath("ios/conversion"), .headerSearchPath("ios/events"), .headerSearchPath("ios/helpers/container"), .headerSearchPath("ios/helpers/image"), .headerSearchPath("ios/helpers/scroll-view"), .headerSearchPath("ios/integrations"), .headerSearchPath("ios/safe-area"), .headerSearchPath("ios/stubs"), .headerSearchPath("ios/tabs"), .headerSearchPath("ios/tabs/bottom-accessory"), .headerSearchPath("ios/tabs/extensions"), .headerSearchPath("ios/tabs/host"), .headerSearchPath("ios/tabs/screen"), .headerSearchPath("ios/utils"), .headerSearchPath("ios/utils/extensions"), .headerSearchPath("."), .unsafeFlags(["-include", "react-native-spm-prefix.h"]), .define("DEBUG", .when(configuration: .debug)), .define("NDEBUG", .when(configuration: .release))],
++            linkerSettings: [.linkedFramework("UIKit"), .linkedFramework("Foundation"), .linkedFramework("CoreGraphics")]
++        ),
++    ],
++    cxxLanguageStandard: .cxx20
++)
+diff --git a/include/NSString+RNSUtility.h b/include/NSString+RNSUtility.h
+new file mode 100644
+index 0000000000000000000000000000000000000000..09be71a16d195090f0879729cc100fc9e97b8f7f
+--- /dev/null
++++ b/include/NSString+RNSUtility.h
+@@ -0,0 +1 @@
++#import "../ios/utils/NSString+RNSUtility.h"
+diff --git a/include/RCTConvert+RNSTabs.h b/include/RCTConvert+RNSTabs.h
+new file mode 100644
+index 0000000000000000000000000000000000000000..2764febf1fea08294ee92a70fbba247b6e15fd29
+--- /dev/null
++++ b/include/RCTConvert+RNSTabs.h
+@@ -0,0 +1 @@
++#import "../ios/tabs/RCTConvert+RNSTabs.h"
+diff --git a/include/RCTImageComponentView+RNSScreenStackHeaderConfig.h b/include/RCTImageComponentView+RNSScreenStackHeaderConfig.h
+new file mode 100644
+index 0000000000000000000000000000000000000000..217166feba5d8667d51ab3620228b914cc64a712
+--- /dev/null
++++ b/include/RCTImageComponentView+RNSScreenStackHeaderConfig.h
+@@ -0,0 +1 @@
++#import "../ios/RCTImageComponentView+RNSScreenStackHeaderConfig.h"
+diff --git a/include/RCTImageSource+AccessHiddenMembers.h b/include/RCTImageSource+AccessHiddenMembers.h
+new file mode 100644
+index 0000000000000000000000000000000000000000..146a8a4ba1ff30273262afd85ffe940ce49a4344
+--- /dev/null
++++ b/include/RCTImageSource+AccessHiddenMembers.h
+@@ -0,0 +1 @@
++#import "../ios/utils/extensions/RCTImageSource+AccessHiddenMembers.h"
+diff --git a/include/RCTSurfaceTouchHandler+RNSUtility.h b/include/RCTSurfaceTouchHandler+RNSUtility.h
+new file mode 100644
+index 0000000000000000000000000000000000000000..53939d96551fc83079555388333ccd28397ff0d5
+--- /dev/null
++++ b/include/RCTSurfaceTouchHandler+RNSUtility.h
+@@ -0,0 +1 @@
++#import "../ios/utils/RCTSurfaceTouchHandler+RNSUtility.h"
+diff --git a/include/RNSBackBarButtonItem.h b/include/RNSBackBarButtonItem.h
+new file mode 100644
+index 0000000000000000000000000000000000000000..6d6ddb897024d2f7970c15b43d8b184262e820a9
+--- /dev/null
++++ b/include/RNSBackBarButtonItem.h
+@@ -0,0 +1 @@
++#import "../ios/utils/RNSBackBarButtonItem.h"
+diff --git a/include/RNSBarButtonItem.h b/include/RNSBarButtonItem.h
+new file mode 100644
+index 0000000000000000000000000000000000000000..2d317697126984879fb8bd80f5bba3f02b13f80c
+--- /dev/null
++++ b/include/RNSBarButtonItem.h
+@@ -0,0 +1 @@
++#import "../ios/RNSBarButtonItem.h"
+diff --git a/include/RNSContainer.h b/include/RNSContainer.h
+new file mode 100644
+index 0000000000000000000000000000000000000000..90181e70cc3b70b477df3d631fad8530ccf27f54
+--- /dev/null
++++ b/include/RNSContainer.h
+@@ -0,0 +1 @@
++#import "../ios/helpers/container/RNSContainer.h"
+diff --git a/include/RNSContainerHelpers.h b/include/RNSContainerHelpers.h
+new file mode 100644
+index 0000000000000000000000000000000000000000..8f2276016ffb5bb3fa98643a42d48e0434d64882
+--- /dev/null
++++ b/include/RNSContainerHelpers.h
+@@ -0,0 +1 @@
++#import "../ios/helpers/container/RNSContainerHelpers.h"
+diff --git a/include/RNSContainerItem.h b/include/RNSContainerItem.h
+new file mode 100644
+index 0000000000000000000000000000000000000000..c9e0b7f3f2d8e7e125168c743c99f7478826c70b
+--- /dev/null
++++ b/include/RNSContainerItem.h
+@@ -0,0 +1 @@
++#import "../ios/helpers/container/RNSContainerItem.h"
+diff --git a/include/RNSContainerItemSupport.h b/include/RNSContainerItemSupport.h
+new file mode 100644
+index 0000000000000000000000000000000000000000..8b5039097b2777beb6056fdfaee8ed592b76a470
+--- /dev/null
++++ b/include/RNSContainerItemSupport.h
+@@ -0,0 +1 @@
++#import "../ios/helpers/container/RNSContainerItemSupport.h"
+diff --git a/include/RNSContentScrollViewProviding.h b/include/RNSContentScrollViewProviding.h
+new file mode 100644
+index 0000000000000000000000000000000000000000..73726d132c7acbf6be8dda7fb0ad6397ce90fe81
+--- /dev/null
++++ b/include/RNSContentScrollViewProviding.h
+@@ -0,0 +1 @@
++#import "../ios/helpers/scroll-view/RNSContentScrollViewProviding.h"
+diff --git a/include/RNSConversions-ScrollViewMarker.h b/include/RNSConversions-ScrollViewMarker.h
+new file mode 100644
+index 0000000000000000000000000000000000000000..c0b3501f610a2cd88cc4e07d7fc11d1d6ce1d464
+--- /dev/null
++++ b/include/RNSConversions-ScrollViewMarker.h
+@@ -0,0 +1 @@
++#import "../ios/conversion/RNSConversions-ScrollViewMarker.h"
+diff --git a/include/RNSConversions-Stack.h b/include/RNSConversions-Stack.h
+new file mode 100644
+index 0000000000000000000000000000000000000000..a32ff75b6f811197bfc0f2da321db444bb40fa41
+--- /dev/null
++++ b/include/RNSConversions-Stack.h
+@@ -0,0 +1 @@
++#import "../ios/conversion/RNSConversions-Stack.h"
+diff --git a/include/RNSConversions.h b/include/RNSConversions.h
+new file mode 100644
+index 0000000000000000000000000000000000000000..a2d879087d74e1486d0f8bbadfb7b4b8c8d10e67
+--- /dev/null
++++ b/include/RNSConversions.h
+@@ -0,0 +1 @@
++#import "../ios/conversion/RNSConversions.h"
+diff --git a/include/RNSConvert.h b/include/RNSConvert.h
+new file mode 100644
+index 0000000000000000000000000000000000000000..85aab51dd20deca80aaf11b90eb860da837a9f41
+--- /dev/null
++++ b/include/RNSConvert.h
+@@ -0,0 +1 @@
++#import "../ios/RNSConvert.h"
+diff --git a/include/RNSDefines.h b/include/RNSDefines.h
+new file mode 100644
+index 0000000000000000000000000000000000000000..fdef27fc3312f7c5b1d22e0f3b4697ae8977b3fc
+--- /dev/null
++++ b/include/RNSDefines.h
+@@ -0,0 +1 @@
++#import "../ios/utils/RNSDefines.h"
+diff --git a/include/RNSDismissibleModalProtocol.h b/include/RNSDismissibleModalProtocol.h
+new file mode 100644
+index 0000000000000000000000000000000000000000..7d292fa84848ac6f80c93a963efe90ca6bae3019
+--- /dev/null
++++ b/include/RNSDismissibleModalProtocol.h
+@@ -0,0 +1 @@
++#import "../ios/integrations/RNSDismissibleModalProtocol.h"
+diff --git a/include/RNSEnums.h b/include/RNSEnums.h
+new file mode 100644
+index 0000000000000000000000000000000000000000..b2afa7cff225abfae001d76da0e89cab551a0288
+--- /dev/null
++++ b/include/RNSEnums.h
+@@ -0,0 +1 @@
++#import "../ios/RNSEnums.h"
+diff --git a/include/RNSFullWindowOverlay.h b/include/RNSFullWindowOverlay.h
+new file mode 100644
+index 0000000000000000000000000000000000000000..1160fd191b45baaaa7ecb5fccb171c44af576109
+--- /dev/null
++++ b/include/RNSFullWindowOverlay.h
+@@ -0,0 +1 @@
++#import "../ios/RNSFullWindowOverlay.h"
+diff --git a/include/RNSGammaStubs.h b/include/RNSGammaStubs.h
+new file mode 100644
+index 0000000000000000000000000000000000000000..1cfaac9bd047bfa41bace94facbb78a365fff937
+--- /dev/null
++++ b/include/RNSGammaStubs.h
+@@ -0,0 +1 @@
++#import "../ios/stubs/RNSGammaStubs.h"
+diff --git a/include/RNSHeaderHeightChangeEvent.h b/include/RNSHeaderHeightChangeEvent.h
+new file mode 100644
+index 0000000000000000000000000000000000000000..a622ea940a319e96c2a8c01ca1da22a893ee97e1
+--- /dev/null
++++ b/include/RNSHeaderHeightChangeEvent.h
+@@ -0,0 +1 @@
++#import "../ios/events/RNSHeaderHeightChangeEvent.h"
+diff --git a/include/RNSImageLoading.h b/include/RNSImageLoading.h
+new file mode 100644
+index 0000000000000000000000000000000000000000..7bfa2e916253f531fd92f5f34752959a88104485
+--- /dev/null
++++ b/include/RNSImageLoading.h
+@@ -0,0 +1 @@
++#import "../ios/helpers/image/RNSImageLoading.h"
+diff --git a/include/RNSImageLoadingHelper.h b/include/RNSImageLoadingHelper.h
+new file mode 100644
+index 0000000000000000000000000000000000000000..45edda5e3189cbb6e669c7b6ea6c3e5943511bb1
+--- /dev/null
++++ b/include/RNSImageLoadingHelper.h
+@@ -0,0 +1 @@
++#import "../ios/helpers/image/RNSImageLoadingHelper.h"
+diff --git a/include/RNSLog.h b/include/RNSLog.h
+new file mode 100644
+index 0000000000000000000000000000000000000000..057de3e4b22b4559262d0ec914bfe21bb9ab65ca
+--- /dev/null
++++ b/include/RNSLog.h
+@@ -0,0 +1 @@
++#import "../ios/utils/RNSLog.h"
+diff --git a/include/RNSModalScreen.h b/include/RNSModalScreen.h
+new file mode 100644
+index 0000000000000000000000000000000000000000..1c5f12a54cc4c0d6692a667b1e3769b24d1efb7a
+--- /dev/null
++++ b/include/RNSModalScreen.h
+@@ -0,0 +1 @@
++#import "../ios/RNSModalScreen.h"
+diff --git a/include/RNSModule.h b/include/RNSModule.h
+new file mode 100644
+index 0000000000000000000000000000000000000000..50d5db91ea2da64f4d27a7276cb50446b146d8c1
+--- /dev/null
++++ b/include/RNSModule.h
+@@ -0,0 +1 @@
++#import "../ios/RNSModule.h"
+diff --git a/include/RNSNavigationBar.h b/include/RNSNavigationBar.h
+new file mode 100644
+index 0000000000000000000000000000000000000000..88883a85232c66a6609f3129ddf96be99f366e81
+--- /dev/null
++++ b/include/RNSNavigationBar.h
+@@ -0,0 +1 @@
++#import "../ios/RNSNavigationBar.h"
+diff --git a/include/RNSOrientationProviding.h b/include/RNSOrientationProviding.h
+new file mode 100644
+index 0000000000000000000000000000000000000000..579d0b2cc86cc261d5f041a154e4aa967b477585
+--- /dev/null
++++ b/include/RNSOrientationProviding.h
+@@ -0,0 +1 @@
++#import "../ios/RNSOrientationProviding.h"
+diff --git a/include/RNSParentContainerItemRegistry.h b/include/RNSParentContainerItemRegistry.h
+new file mode 100644
+index 0000000000000000000000000000000000000000..1ffb5cb953ccbe2813737550f38ff8b92a00c29c
+--- /dev/null
++++ b/include/RNSParentContainerItemRegistry.h
+@@ -0,0 +1 @@
++#import "../ios/helpers/container/RNSParentContainerItemRegistry.h"
+diff --git a/include/RNSPercentDrivenInteractiveTransition.h b/include/RNSPercentDrivenInteractiveTransition.h
+new file mode 100644
+index 0000000000000000000000000000000000000000..0fd4b9f45575c44e75c32977352b86882bd8de4d
+--- /dev/null
++++ b/include/RNSPercentDrivenInteractiveTransition.h
+@@ -0,0 +1 @@
++#import "../ios/RNSPercentDrivenInteractiveTransition.h"
+diff --git a/include/RNSReactBaseView.h b/include/RNSReactBaseView.h
+new file mode 100644
+index 0000000000000000000000000000000000000000..9752861903783a2bda1a9fa5a7d1cc2ad691d250
+--- /dev/null
++++ b/include/RNSReactBaseView.h
+@@ -0,0 +1 @@
++#import "../ios/bridging/RNSReactBaseView.h"
+diff --git a/include/RNSReactMountingTransactionObserving.h b/include/RNSReactMountingTransactionObserving.h
+new file mode 100644
+index 0000000000000000000000000000000000000000..41a0883c66601f929d75302d9b97cb5cd88e7cd3
+--- /dev/null
++++ b/include/RNSReactMountingTransactionObserving.h
+@@ -0,0 +1 @@
++#import "../ios/RNSReactMountingTransactionObserving.h"
+diff --git a/include/RNSSafeAreaProviding.h b/include/RNSSafeAreaProviding.h
+new file mode 100644
+index 0000000000000000000000000000000000000000..056a6664bfcc4aa7d3e3fbfd2a543e4dccf52948
+--- /dev/null
++++ b/include/RNSSafeAreaProviding.h
+@@ -0,0 +1 @@
++#import "../ios/safe-area/RNSSafeAreaProviding.h"
+diff --git a/include/RNSSafeAreaViewComponentView.h b/include/RNSSafeAreaViewComponentView.h
+new file mode 100644
+index 0000000000000000000000000000000000000000..cb402abffc38782a92a3934c95689fa79f91160b
+--- /dev/null
++++ b/include/RNSSafeAreaViewComponentView.h
+@@ -0,0 +1 @@
++#import "../ios/safe-area/RNSSafeAreaViewComponentView.h"
+diff --git a/include/RNSSafeAreaViewNotifications.h b/include/RNSSafeAreaViewNotifications.h
+new file mode 100644
+index 0000000000000000000000000000000000000000..cd5b67f7f53901ed2a16967688579b7ee681b1d7
+--- /dev/null
++++ b/include/RNSSafeAreaViewNotifications.h
+@@ -0,0 +1 @@
++#import "../ios/safe-area/RNSSafeAreaViewNotifications.h"
+diff --git a/include/RNSScreen.h b/include/RNSScreen.h
+new file mode 100644
+index 0000000000000000000000000000000000000000..0cc045fb50aa21ce733cb7c1ce30f15ff6feef70
+--- /dev/null
++++ b/include/RNSScreen.h
+@@ -0,0 +1 @@
++#import "../ios/RNSScreen.h"
+diff --git a/include/RNSScreenContainer.h b/include/RNSScreenContainer.h
+new file mode 100644
+index 0000000000000000000000000000000000000000..8c7955940049f7e80810704faf8475eb7a77c0cc
+--- /dev/null
++++ b/include/RNSScreenContainer.h
+@@ -0,0 +1 @@
++#import "../ios/RNSScreenContainer.h"
+diff --git a/include/RNSScreenContentWrapper.h b/include/RNSScreenContentWrapper.h
+new file mode 100644
+index 0000000000000000000000000000000000000000..8aca6d9969452cb507e5bfd08b02de569733f88e
+--- /dev/null
++++ b/include/RNSScreenContentWrapper.h
+@@ -0,0 +1 @@
++#import "../ios/RNSScreenContentWrapper.h"
+diff --git a/include/RNSScreenFooter.h b/include/RNSScreenFooter.h
+new file mode 100644
+index 0000000000000000000000000000000000000000..4130945f10a8005a483c189af50aaf50a1197b88
+--- /dev/null
++++ b/include/RNSScreenFooter.h
+@@ -0,0 +1 @@
++#import "../ios/RNSScreenFooter.h"
+diff --git a/include/RNSScreenNavigationContainer.h b/include/RNSScreenNavigationContainer.h
+new file mode 100644
+index 0000000000000000000000000000000000000000..274499a612cbf0794ee48a18fa68c64719e0cbf1
+--- /dev/null
++++ b/include/RNSScreenNavigationContainer.h
+@@ -0,0 +1 @@
++#import "../ios/RNSScreenNavigationContainer.h"
+diff --git a/include/RNSScreenStack.h b/include/RNSScreenStack.h
+new file mode 100644
+index 0000000000000000000000000000000000000000..9666399cf73173916e18188ee4111741fd51dbf7
+--- /dev/null
++++ b/include/RNSScreenStack.h
+@@ -0,0 +1 @@
++#import "../ios/RNSScreenStack.h"
+diff --git a/include/RNSScreenStackAnimator.h b/include/RNSScreenStackAnimator.h
+new file mode 100644
+index 0000000000000000000000000000000000000000..485dc47bf6866d4132e8829fe65d0540d0cba114
+--- /dev/null
++++ b/include/RNSScreenStackAnimator.h
+@@ -0,0 +1 @@
++#import "../ios/RNSScreenStackAnimator.h"
+diff --git a/include/RNSScreenStackHeaderConfig.h b/include/RNSScreenStackHeaderConfig.h
+new file mode 100644
+index 0000000000000000000000000000000000000000..7ebadeafae1cc47c277d0e68be7fa73e66c49593
+--- /dev/null
++++ b/include/RNSScreenStackHeaderConfig.h
+@@ -0,0 +1 @@
++#import "../ios/RNSScreenStackHeaderConfig.h"
+diff --git a/include/RNSScreenStackHeaderSubview.h b/include/RNSScreenStackHeaderSubview.h
+new file mode 100644
+index 0000000000000000000000000000000000000000..fb6a88a7c44c9e1ada0b0d5317fde47ed04d8bef
+--- /dev/null
++++ b/include/RNSScreenStackHeaderSubview.h
+@@ -0,0 +1 @@
++#import "../ios/RNSScreenStackHeaderSubview.h"
+diff --git a/include/RNSScreenViewEvent.h b/include/RNSScreenViewEvent.h
+new file mode 100644
+index 0000000000000000000000000000000000000000..bbc8d067169d7deca7d4bf3545bdd1a4918830d3
+--- /dev/null
++++ b/include/RNSScreenViewEvent.h
+@@ -0,0 +1 @@
++#import "../ios/events/RNSScreenViewEvent.h"
+diff --git a/include/RNSScreenWindowTraits.h b/include/RNSScreenWindowTraits.h
+new file mode 100644
+index 0000000000000000000000000000000000000000..bf43194663f4d6cdb6c63e4a2a76ab232bd407f3
+--- /dev/null
++++ b/include/RNSScreenWindowTraits.h
+@@ -0,0 +1 @@
++#import "../ios/RNSScreenWindowTraits.h"
+diff --git a/include/RNSScrollEdgeEffectApplicator.h b/include/RNSScrollEdgeEffectApplicator.h
+new file mode 100644
+index 0000000000000000000000000000000000000000..f4f2c05fe691ad5d166a2a2efb0835097aff61ca
+--- /dev/null
++++ b/include/RNSScrollEdgeEffectApplicator.h
+@@ -0,0 +1 @@
++#import "../ios/helpers/scroll-view/RNSScrollEdgeEffectApplicator.h"
+diff --git a/include/RNSScrollViewBehaviorOverriding.h b/include/RNSScrollViewBehaviorOverriding.h
+new file mode 100644
+index 0000000000000000000000000000000000000000..d35cd79ccf21f13d55d73215dcd7e20e74ac459e
+--- /dev/null
++++ b/include/RNSScrollViewBehaviorOverriding.h
+@@ -0,0 +1 @@
++#import "../ios/RNSScrollViewBehaviorOverriding.h"
+diff --git a/include/RNSScrollViewFinder.h b/include/RNSScrollViewFinder.h
+new file mode 100644
+index 0000000000000000000000000000000000000000..5716a89daed3b7290d3b78a83502773c793467d6
+--- /dev/null
++++ b/include/RNSScrollViewFinder.h
+@@ -0,0 +1 @@
++#import "../ios/helpers/scroll-view/RNSScrollViewFinder.h"
+diff --git a/include/RNSScrollViewHelper.h b/include/RNSScrollViewHelper.h
+new file mode 100644
+index 0000000000000000000000000000000000000000..eab2cab441633b7c09737c1212f0e2c4a9a3b30f
+--- /dev/null
++++ b/include/RNSScrollViewHelper.h
+@@ -0,0 +1 @@
++#import "../ios/helpers/scroll-view/RNSScrollViewHelper.h"
+diff --git a/include/RNSSearchBar.h b/include/RNSSearchBar.h
+new file mode 100644
+index 0000000000000000000000000000000000000000..ce7d613ec19bf82056feca6df13c76013409e4c6
+--- /dev/null
++++ b/include/RNSSearchBar.h
+@@ -0,0 +1 @@
++#import "../ios/RNSSearchBar.h"
+diff --git a/include/RNSTabBarAppearanceCoordinator.h b/include/RNSTabBarAppearanceCoordinator.h
+new file mode 100644
+index 0000000000000000000000000000000000000000..972bb702a958126aea9dfb91908e32a9512bf645
+--- /dev/null
++++ b/include/RNSTabBarAppearanceCoordinator.h
+@@ -0,0 +1 @@
++#import "../ios/tabs/RNSTabBarAppearanceCoordinator.h"
+diff --git a/include/RNSTabBarController.h b/include/RNSTabBarController.h
+new file mode 100644
+index 0000000000000000000000000000000000000000..e4afb4658dab92b9782d30bfe27a6d553f64c487
+--- /dev/null
++++ b/include/RNSTabBarController.h
+@@ -0,0 +1 @@
++#import "../ios/tabs/host/RNSTabBarController.h"
+diff --git a/include/RNSTabBarItemCoordinator.h b/include/RNSTabBarItemCoordinator.h
+new file mode 100644
+index 0000000000000000000000000000000000000000..4ca9f7e2109626c67517906e83b5424f9e1df107
+--- /dev/null
++++ b/include/RNSTabBarItemCoordinator.h
+@@ -0,0 +1 @@
++#import "../ios/tabs/RNSTabBarItemCoordinator.h"
+diff --git a/include/RNSTabsBottomAccessoryComponentView.h b/include/RNSTabsBottomAccessoryComponentView.h
+new file mode 100644
+index 0000000000000000000000000000000000000000..fa37d039f0a4f48dcc3d0a09fa72cbf26e0fc926
+--- /dev/null
++++ b/include/RNSTabsBottomAccessoryComponentView.h
+@@ -0,0 +1 @@
++#import "../ios/tabs/bottom-accessory/RNSTabsBottomAccessoryComponentView.h"
+diff --git a/include/RNSTabsBottomAccessoryContentComponentView.h b/include/RNSTabsBottomAccessoryContentComponentView.h
+new file mode 100644
+index 0000000000000000000000000000000000000000..1ee9da171518cc4c3fd39018e17e9907afc503f9
+--- /dev/null
++++ b/include/RNSTabsBottomAccessoryContentComponentView.h
+@@ -0,0 +1 @@
++#import "../ios/tabs/bottom-accessory/RNSTabsBottomAccessoryContentComponentView.h"
+diff --git a/include/RNSTabsBottomAccessoryEventEmitter.h b/include/RNSTabsBottomAccessoryEventEmitter.h
+new file mode 100644
+index 0000000000000000000000000000000000000000..dd8e00e56234f59625d16eb49795afe4949c0edc
+--- /dev/null
++++ b/include/RNSTabsBottomAccessoryEventEmitter.h
+@@ -0,0 +1 @@
++#import "../ios/tabs/bottom-accessory/RNSTabsBottomAccessoryEventEmitter.h"
+diff --git a/include/RNSTabsBottomAccessoryHelper.h b/include/RNSTabsBottomAccessoryHelper.h
+new file mode 100644
+index 0000000000000000000000000000000000000000..8a8090254591f6995bd5e4f71ce06b10a8282d35
+--- /dev/null
++++ b/include/RNSTabsBottomAccessoryHelper.h
+@@ -0,0 +1 @@
++#import "../ios/tabs/bottom-accessory/RNSTabsBottomAccessoryHelper.h"
+diff --git a/include/RNSTabsBottomAccessoryShadowStateProxy.h b/include/RNSTabsBottomAccessoryShadowStateProxy.h
+new file mode 100644
+index 0000000000000000000000000000000000000000..82d2c58765558fba3811004877c18e94912cd2ca
+--- /dev/null
++++ b/include/RNSTabsBottomAccessoryShadowStateProxy.h
+@@ -0,0 +1 @@
++#import "../ios/tabs/bottom-accessory/RNSTabsBottomAccessoryShadowStateProxy.h"
+diff --git a/include/RNSTabsBottomAccessoryWrapperView.h b/include/RNSTabsBottomAccessoryWrapperView.h
+new file mode 100644
+index 0000000000000000000000000000000000000000..154981a9777593b12c99f93de345e9fe14f51cd3
+--- /dev/null
++++ b/include/RNSTabsBottomAccessoryWrapperView.h
+@@ -0,0 +1 @@
++#import "../ios/tabs/bottom-accessory/RNSTabsBottomAccessoryWrapperView.h"
+diff --git a/include/RNSTabsHostComponentView+RNSImageLoader.h b/include/RNSTabsHostComponentView+RNSImageLoader.h
+new file mode 100644
+index 0000000000000000000000000000000000000000..e3aa56e517986349ea79692d836ea197aa9474fe
+--- /dev/null
++++ b/include/RNSTabsHostComponentView+RNSImageLoader.h
+@@ -0,0 +1 @@
++#import "../ios/tabs/extensions/RNSTabsHostComponentView+RNSImageLoader.h"
+diff --git a/include/RNSTabsHostComponentView.h b/include/RNSTabsHostComponentView.h
+new file mode 100644
+index 0000000000000000000000000000000000000000..b3c0ffe7fa66d620e04d17edf64373fb37a71f35
+--- /dev/null
++++ b/include/RNSTabsHostComponentView.h
+@@ -0,0 +1 @@
++#import "../ios/tabs/host/RNSTabsHostComponentView.h"
+diff --git a/include/RNSTabsHostEventEmitter.h b/include/RNSTabsHostEventEmitter.h
+new file mode 100644
+index 0000000000000000000000000000000000000000..4cc9acbec4f1f385669e5532172f6da73db8b351
+--- /dev/null
++++ b/include/RNSTabsHostEventEmitter.h
+@@ -0,0 +1 @@
++#import "../ios/tabs/host/RNSTabsHostEventEmitter.h"
+diff --git a/include/RNSTabsNavigationState.h b/include/RNSTabsNavigationState.h
+new file mode 100644
+index 0000000000000000000000000000000000000000..ba92bf1319cc1f72dcfcf7fa50e64949c683f0a5
+--- /dev/null
++++ b/include/RNSTabsNavigationState.h
+@@ -0,0 +1 @@
++#import "../ios/tabs/host/RNSTabsNavigationState.h"
+diff --git a/include/RNSTabsNavigationStateObserverRegistry.h b/include/RNSTabsNavigationStateObserverRegistry.h
+new file mode 100644
+index 0000000000000000000000000000000000000000..1baa6e2bd217399d05ba95127022c0a2172d117c
+--- /dev/null
++++ b/include/RNSTabsNavigationStateObserverRegistry.h
+@@ -0,0 +1 @@
++#import "../ios/tabs/host/RNSTabsNavigationStateObserverRegistry.h"
+diff --git a/include/RNSTabsScreenComponentView.h b/include/RNSTabsScreenComponentView.h
+new file mode 100644
+index 0000000000000000000000000000000000000000..5e6c8d4df0cbaf31456e6b6190d2740f861d3283
+--- /dev/null
++++ b/include/RNSTabsScreenComponentView.h
+@@ -0,0 +1 @@
++#import "../ios/tabs/screen/RNSTabsScreenComponentView.h"
+diff --git a/include/RNSTabsScreenEventEmitter.h b/include/RNSTabsScreenEventEmitter.h
+new file mode 100644
+index 0000000000000000000000000000000000000000..c31f12f3aec09895c82e12f593ae8056b51dc4c7
+--- /dev/null
++++ b/include/RNSTabsScreenEventEmitter.h
+@@ -0,0 +1 @@
++#import "../ios/tabs/screen/RNSTabsScreenEventEmitter.h"
+diff --git a/include/RNSTabsScreenViewController.h b/include/RNSTabsScreenViewController.h
+new file mode 100644
+index 0000000000000000000000000000000000000000..df6b13c3ccc61188c5997692b13f64b5dcca3f47
+--- /dev/null
++++ b/include/RNSTabsScreenViewController.h
+@@ -0,0 +1 @@
++#import "../ios/tabs/screen/RNSTabsScreenViewController.h"
+diff --git a/include/RNSTabsSpecialEffectsSupporting.h b/include/RNSTabsSpecialEffectsSupporting.h
+new file mode 100644
+index 0000000000000000000000000000000000000000..11c24d55e4cd949f72c7e07fcf478b30b690780d
+--- /dev/null
++++ b/include/RNSTabsSpecialEffectsSupporting.h
+@@ -0,0 +1 @@
++#import "../ios/tabs/RNSTabsSpecialEffectsSupporting.h"
+diff --git a/include/RNScreens-Bridging-Header.h b/include/RNScreens-Bridging-Header.h
+new file mode 100644
+index 0000000000000000000000000000000000000000..28aeb8a2fafe2ebaf6e0a447a57d9c83486a9b7f
+--- /dev/null
++++ b/include/RNScreens-Bridging-Header.h
+@@ -0,0 +1 @@
++#import "../ios/RNScreens-Bridging-Header.h"
+diff --git a/include/RNScreens.h b/include/RNScreens.h
+new file mode 100644
+index 0000000000000000000000000000000000000000..cbbd7b84cc3bb591979cb9631f9a2c740b6d9e04
+--- /dev/null
++++ b/include/RNScreens.h
+@@ -0,0 +1,84 @@
++// The RNScreens module as CocoaPods exposed it: its public headers in one directory,
++// behind an umbrella that imports UIKit first. Each header here forwards to the real
++// one under ios/, so their quoted includes of each other resolve through this directory.
++#ifdef __OBJC__
++#import <UIKit/UIKit.h>
++#endif
++
++#import "RCTImageComponentView+RNSScreenStackHeaderConfig.h"
++#import "RNSBarButtonItem.h"
++#import "RNSConvert.h"
++#import "RNSEnums.h"
++#import "RNSFullWindowOverlay.h"
++#import "RNSModalScreen.h"
++#import "RNSModule.h"
++#import "RNSNavigationBar.h"
++#import "RNSOrientationProviding.h"
++#import "RNSPercentDrivenInteractiveTransition.h"
++#import "RNSReactMountingTransactionObserving.h"
++#import "RNSScreen.h"
++#import "RNSScreenContainer.h"
++#import "RNSScreenContentWrapper.h"
++#import "RNSScreenFooter.h"
++#import "RNSScreenNavigationContainer.h"
++#import "RNSScreenStack.h"
++#import "RNSScreenStackAnimator.h"
++#import "RNSScreenStackHeaderConfig.h"
++#import "RNSScreenStackHeaderSubview.h"
++#import "RNSScreenWindowTraits.h"
++#import "RNSScrollViewBehaviorOverriding.h"
++#import "RNSSearchBar.h"
++#import "RNScreens-Bridging-Header.h"
++#import "UIScrollView+RNScreens.h"
++#import "UIViewController+RNScreens.h"
++#import "UIWindow+RNScreens.h"
++#import "RNSReactBaseView.h"
++#import "RNSConversions-ScrollViewMarker.h"
++#import "RNSConversions-Stack.h"
++#import "RNSConversions.h"
++#import "always_false.h"
++#import "RNSHeaderHeightChangeEvent.h"
++#import "RNSScreenViewEvent.h"
++#import "RNSContainer.h"
++#import "RNSContainerHelpers.h"
++#import "RNSContainerItem.h"
++#import "RNSContainerItemSupport.h"
++#import "RNSParentContainerItemRegistry.h"
++#import "RNSImageLoading.h"
++#import "RNSImageLoadingHelper.h"
++#import "RNSContentScrollViewProviding.h"
++#import "RNSScrollEdgeEffectApplicator.h"
++#import "RNSScrollViewFinder.h"
++#import "RNSScrollViewHelper.h"
++#import "RNSDismissibleModalProtocol.h"
++#import "RNSSafeAreaProviding.h"
++#import "RNSSafeAreaViewComponentView.h"
++#import "RNSSafeAreaViewNotifications.h"
++#import "RNSGammaStubs.h"
++#import "RCTConvert+RNSTabs.h"
++#import "RNSTabBarAppearanceCoordinator.h"
++#import "RNSTabBarItemCoordinator.h"
++#import "RNSTabsSpecialEffectsSupporting.h"
++#import "RNSTabsBottomAccessoryComponentView.h"
++#import "RNSTabsBottomAccessoryContentComponentView.h"
++#import "RNSTabsBottomAccessoryEventEmitter.h"
++#import "RNSTabsBottomAccessoryHelper.h"
++#import "RNSTabsBottomAccessoryShadowStateProxy.h"
++#import "RNSTabsBottomAccessoryWrapperView.h"
++#import "RNSTabsHostComponentView+RNSImageLoader.h"
++#import "RNSTabBarController.h"
++#import "RNSTabsHostComponentView.h"
++#import "RNSTabsHostEventEmitter.h"
++#import "RNSTabsNavigationState.h"
++#import "RNSTabsNavigationStateObserverRegistry.h"
++#import "RNSTabsScreenComponentView.h"
++#import "RNSTabsScreenEventEmitter.h"
++#import "RNSTabsScreenViewController.h"
++#import "NSString+RNSUtility.h"
++#import "RCTSurfaceTouchHandler+RNSUtility.h"
++#import "RNSBackBarButtonItem.h"
++#import "RNSDefines.h"
++#import "RNSLog.h"
++#import "UINavigationBar+RNSUtility.h"
++#import "UIView+RNSUtility.h"
++#import "RCTImageSource+AccessHiddenMembers.h"
+diff --git a/include/UINavigationBar+RNSUtility.h b/include/UINavigationBar+RNSUtility.h
+new file mode 100644
+index 0000000000000000000000000000000000000000..f5e24f2ae98b24139af4969fb0ab6748b74e70cd
+--- /dev/null
++++ b/include/UINavigationBar+RNSUtility.h
+@@ -0,0 +1 @@
++#import "../ios/utils/UINavigationBar+RNSUtility.h"
+diff --git a/include/UIScrollView+RNScreens.h b/include/UIScrollView+RNScreens.h
+new file mode 100644
+index 0000000000000000000000000000000000000000..3eed5bc491a78bd49d951d5896eb13f1474b2fa7
+--- /dev/null
++++ b/include/UIScrollView+RNScreens.h
+@@ -0,0 +1 @@
++#import "../ios/UIScrollView+RNScreens.h"
+diff --git a/include/UIView+RNSUtility.h b/include/UIView+RNSUtility.h
+new file mode 100644
+index 0000000000000000000000000000000000000000..08de2b3c5653cc651bda416ed8e24cda8527da39
+--- /dev/null
++++ b/include/UIView+RNSUtility.h
+@@ -0,0 +1 @@
++#import "../ios/utils/UIView+RNSUtility.h"
+diff --git a/include/UIViewController+RNScreens.h b/include/UIViewController+RNScreens.h
+new file mode 100644
+index 0000000000000000000000000000000000000000..5c0f523ade15c8afd992dd19932f6a0390ffa11b
+--- /dev/null
++++ b/include/UIViewController+RNScreens.h
+@@ -0,0 +1 @@
++#import "../ios/UIViewController+RNScreens.h"
+diff --git a/include/UIWindow+RNScreens.h b/include/UIWindow+RNScreens.h
+new file mode 100644
+index 0000000000000000000000000000000000000000..eed4bd574e889a27b2b2e6f1ab6e37d91d452edf
+--- /dev/null
++++ b/include/UIWindow+RNScreens.h
+@@ -0,0 +1 @@
++#import "../ios/UIWindow+RNScreens.h"
+diff --git a/include/always_false.h b/include/always_false.h
+new file mode 100644
+index 0000000000000000000000000000000000000000..5ad4dad2f9494560b661a69b03918b988bf5fa22
+--- /dev/null
++++ b/include/always_false.h
+@@ -0,0 +1 @@
++#import "../ios/conversion/always_false.h"
+diff --git a/react-native-spm-prefix.h b/react-native-spm-prefix.h
+new file mode 100644
+index 0000000000000000000000000000000000000000..76671a110d3a81b2b32c9e685350d608970380d6
+--- /dev/null
++++ b/react-native-spm-prefix.h
+@@ -0,0 +1,10 @@
++// AUTO-SCAFFOLDED by react-native spm scaffold — mirrors CocoaPods' default
++// prefix header so ObjC sources that rely on an implicit Foundation/UIKit
++// import compile under SPM (which has no prefix-header mechanism). Safe to
++// delete + regenerate via `npx react-native spm scaffold`.
++#ifdef __OBJC__
++#import <Foundation/Foundation.h>
++#if __has_include(<UIKit/UIKit.h>)
++#import <UIKit/UIKit.h>
++#endif
++#endif
+\ No newline at end of file

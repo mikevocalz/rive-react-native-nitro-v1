@@ -206,31 +206,31 @@ class RiveReactNativeView: UIView {
   }
 
   func setNumberInputValue(name: String, value: Float, path: String?) throws {
-    throw RuntimeError.error(withMessage: "SMI inputs are not supported by the new runtime — use data binding")
+    throw RuntimeError("SMI inputs are not supported by the new runtime — use data binding")
   }
 
   func getNumberInputValue(name: String, path: String?) throws -> Float {
-    throw RuntimeError.error(withMessage: "SMI inputs are not supported by the new runtime — use data binding")
+    throw RuntimeError("SMI inputs are not supported by the new runtime — use data binding")
   }
 
   func setBooleanInputValue(name: String, value: Bool, path: String?) throws {
-    throw RuntimeError.error(withMessage: "SMI inputs are not supported by the new runtime — use data binding")
+    throw RuntimeError("SMI inputs are not supported by the new runtime — use data binding")
   }
 
   func getBooleanInputValue(name: String, path: String?) throws -> Bool {
-    throw RuntimeError.error(withMessage: "SMI inputs are not supported by the new runtime — use data binding")
+    throw RuntimeError("SMI inputs are not supported by the new runtime — use data binding")
   }
 
   func triggerInput(name: String, path: String?) throws {
-    throw RuntimeError.error(withMessage: "SMI inputs are not supported by the new runtime — use data binding")
+    throw RuntimeError("SMI inputs are not supported by the new runtime — use data binding")
   }
 
   func setTextRunValue(name: String, value: String, path: String?) throws {
-    throw RuntimeError.error(withMessage: "Text runs are not supported by the new runtime — use data binding")
+    throw RuntimeError("Text runs are not supported by the new runtime — use data binding")
   }
 
   func getTextRunValue(name: String, path: String?) throws -> String {
-    throw RuntimeError.error(withMessage: "Text runs are not supported by the new runtime — use data binding")
+    throw RuntimeError("Text runs are not supported by the new runtime — use data binding")
   }
 
   // MARK: - Internal

@@ -1,3 +1,3 @@
 import NitroModules
 
-class HybridDefaultFallbackFont: HybridFallbackFontSpec {}
+final class HybridDefaultFallbackFont: HybridFallbackFontSpec {}

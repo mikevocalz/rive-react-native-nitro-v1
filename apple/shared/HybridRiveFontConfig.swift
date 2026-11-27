@@ -1,19 +1,21 @@
 import CoreText
+import UIKit
 import NitroModules
 import RiveRuntime
 
-class HybridRiveFontConfig: HybridRiveFontConfigSpec {
+final class HybridRiveFontConfig: HybridRiveFontConfigSpec {
   private static let defaultWeight = 0
-  private static var fontsByWeight: [Int: [any HybridFallbackFontSpec]] = [:]
+  // Written from JS, read by the Rive runtime's fallback-font callback.
+  private static let fontsByWeight = Locked<[Int: [any HybridFallbackFontSpec]]>([:])
 
-  func loadFontFromURL(url: String) throws -> Promise<(any HybridFallbackFontSpec)> {
-    return Promise.async {
+  func loadFontFromURL(url: String) throws -> any Promise<(any HybridFallbackFontSpec)> {
+    return .async {
       guard let parsedURL = URL(string: url) else {
-        throw RuntimeError.error(withMessage: "Invalid font URL: \(url)")
+        throw RuntimeError("Invalid font URL: \(url)")
       }
       let (data, _) = try await URLSession.shared.data(from: parsedURL)
       let font = try Self.createUIFont(from: data)
-      return HybridFallbackFont(font: font)
+      return try HybridFallbackFont(font: font)
     }
   }
 
@@ -23,41 +25,42 @@ class HybridRiveFontConfig: HybridRiveFontConfigSpec {
     let ext = nsResource.pathExtension.isEmpty ? nil : nsResource.pathExtension
 
     guard let path = Bundle.main.path(forResource: name, ofType: ext) else {
-      throw RuntimeError.error(withMessage: "Font resource not found: \(resource)")
+      throw RuntimeError("Font resource not found: \(resource)")
     }
     let data = try Data(contentsOf: URL(fileURLWithPath: path))
     let font = try Self.createUIFont(from: data)
-    return HybridFallbackFont(font: font)
+    return try HybridFallbackFont(font: font)
   }
 
   func loadFontFromBytes(bytes: ArrayBuffer) throws -> (any HybridFallbackFontSpec) {
     let data = bytes.toData(copyIfNeeded: true)
     let font = try Self.createUIFont(from: data)
-    return HybridFallbackFont(font: font)
+    return try HybridFallbackFont(font: font)
   }
 
   func loadFontByName(name: String) throws -> (any HybridFallbackFontSpec) {
     guard let font = UIFont(name: name, size: UIFont.systemFontSize) else {
-      throw RuntimeError.error(withMessage: "System font not found: \(name)")
+      throw RuntimeError("System font not found: \(name)")
     }
-    return HybridFallbackFont(font: font)
+    return try HybridFallbackFont(font: font)
   }
 
   func getSystemDefaultFont() throws -> (any HybridFallbackFontSpec) {
-    return HybridDefaultFallbackFont()
+    return try HybridDefaultFallbackFont()
   }
 
   func setFontsForWeight(weight: Double, fonts: [(any HybridFallbackFontSpec)]) throws {
     let key = Int(weight)
-    Self.fontsByWeight[key] = fonts
+    Self.fontsByWeight.withLock { $0[key] = fonts }
   }
 
-  func applyFallbackFonts() throws -> Promise<Void> {
-    return Promise.async {
+  func applyFallbackFonts() throws -> any Promise<Void> {
+    return .async {
       _ = RiveFont.self
       RiveFont.fallbackFontsCallback = { weight in
         let requestedWeight = Int(weight.rawWeight)
-        let specs = Self.fontsByWeight[requestedWeight] ?? Self.fontsByWeight[Self.defaultWeight] ?? []
+        let fontsByWeight = Self.fontsByWeight.get()
+        let specs = fontsByWeight[requestedWeight] ?? fontsByWeight[Self.defaultWeight] ?? []
         return specs.compactMap { spec in
           if spec is HybridDefaultFallbackFont {
             return RiveFallbackFontDescriptor()
@@ -72,9 +75,9 @@ class HybridRiveFontConfig: HybridRiveFontConfigSpec {
     }
   }
 
-  func clearFallbackFonts() throws -> Promise<Void> {
-    return Promise.async {
-      Self.fontsByWeight.removeAll()
+  func clearFallbackFonts() throws -> any Promise<Void> {
+    return .async {
+      Self.fontsByWeight.set([:])
       RiveFont.fallbackFontsCallback = { _ in [RiveFallbackFontDescriptor()] }
       RiveFont.fallbackFonts = [RiveFallbackFontDescriptor()]
     }
@@ -84,7 +87,7 @@ class HybridRiveFontConfig: HybridRiveFontConfigSpec {
     guard let provider = CGDataProvider(data: data as CFData),
       let cgFont = CGFont(provider)
     else {
-      throw RuntimeError.error(withMessage: "Failed to decode font data")
+      throw RuntimeError("Failed to decode font data")
     }
 
     var error: Unmanaged<CFError>?
@@ -92,17 +95,16 @@ class HybridRiveFontConfig: HybridRiveFontConfigSpec {
       let cfError = error?.takeRetainedValue()
       let domain = cfError.map { CFErrorGetDomain($0) as String } ?? ""
       if domain != kCTFontManagerErrorDomain as String {
-        throw RuntimeError.error(
-          withMessage: "Failed to register font: \(cfError?.localizedDescription ?? "unknown error")"
+        throw RuntimeError("Failed to register font: \(cfError?.localizedDescription ?? "unknown error")"
         )
       }
     }
 
     guard let fontName = cgFont.postScriptName as String? else {
-      throw RuntimeError.error(withMessage: "Failed to get font name from data")
+      throw RuntimeError("Failed to get font name from data")
     }
     guard let font = UIFont(name: fontName, size: UIFont.systemFontSize) else {
-      throw RuntimeError.error(withMessage: "Failed to create UIFont for: \(fontName)")
+      throw RuntimeError("Failed to create UIFont for: \(fontName)")
     }
     return font
   }

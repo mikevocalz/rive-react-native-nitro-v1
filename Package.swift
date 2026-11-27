@@ -43,6 +43,8 @@ package.targets.append(
   .target(
     name: "RNRiveObjC",
     dependencies: [
+      // <React/RCTLog.h> lives in ReactHeaders.
+      .product(name: "ReactHeaders", package: "ReactNative"),
       .product(name: "ReactNativeHeaders", package: "ReactNative"),
       .product(name: "ReactNativeDependenciesHeaders", package: "ReactNative"),
     ],

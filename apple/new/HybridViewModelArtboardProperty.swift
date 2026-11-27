@@ -1,15 +1,17 @@
 import RiveRuntime
 import NitroModules
 
-class HybridViewModelArtboardProperty: HybridViewModelArtboardPropertySpec {
+// `@unchecked Sendable`: the main-actor task below captures it; `currentArtboard` is only
+// touched on the main actor.
+final class HybridViewModelArtboardProperty: HybridViewModelArtboardPropertySpec, @unchecked Sendable {
   private let instance: ViewModelInstance
   private let prop: ArtboardProperty
-  private var currentArtboard: Artboard?
+  @MainActor private var currentArtboard: Artboard?
 
-  init(instance: ViewModelInstance, path: String) {
+  init(instance: ViewModelInstance, path: String) throws {
     self.instance = instance
     self.prop = ArtboardProperty(path: path)
-    super.init()
+    try super.init()
   }
 
   func set(artboard: (any HybridBindableArtboardSpec)?) throws {

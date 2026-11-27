@@ -1,13 +1,16 @@
 import NitroModules
 import RiveRuntime
 
-class HybridViewModelStringProperty: HybridViewModelStringPropertySpec, ValuedPropertyProtocol {
+// `@unchecked Sendable`: main-thread Promise closures capture it; `property` is set at init
+// and only touched on the main thread.
+final class HybridViewModelStringProperty: HybridViewModelStringPropertySpec, ValuedPropertyProtocol, @unchecked Sendable {
   var property: StringPropertyType!
-  lazy var helper = PropertyListenerHelper(property: property!)
+  let helper: PropertyListenerHelper<StringPropertyType>
 
-  init(property: StringPropertyType) {
+  init(property: StringPropertyType) throws {
     self.property = property
-    super.init()
+    self.helper = PropertyListenerHelper(property: property)
+    try super.init()
   }
 
   var value: String {
@@ -15,17 +18,17 @@ class HybridViewModelStringProperty: HybridViewModelStringPropertySpec, ValuedPr
     set { MainThread.run { property.value = newValue } }
   }
 
-  func getValueAsync() throws -> Promise<String> {
-    return Promise.onMain { self.property.value }
+  func getValueAsync() throws -> any Promise<String> {
+    return .parallel(.main) { self.property.value }
   }
 
   func set(value: String) throws {
     MainThread.run { property.value = value }
   }
 
-  func setValueAsync(value: String) throws -> Promise<Void> {
-    // Main-thread write like every other legacy mutation — Promise.async
+  func setValueAsync(value: String) throws -> any Promise<Void> {
+    // Main-thread write like every other legacy mutation — .async
     // would race the main-thread render loop.
-    return Promise.onMain { self.property.value = value }
+    return .parallel(.main) { self.property.value = value }
   }
 }

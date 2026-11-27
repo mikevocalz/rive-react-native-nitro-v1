@@ -1,3 +1,6 @@
+import Foundation
+import RNRiveObjC
+
 func RCTLogError(_ message: String, _ file: String=#file, _ line: UInt=#line) {
     DispatchQueue.main.async {
         RCTSwiftLog.error(message, file: file, line: line)

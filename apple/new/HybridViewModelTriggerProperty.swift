@@ -1,15 +1,16 @@
 import RiveRuntime
 import NitroModules
 
-class HybridViewModelTriggerProperty: HybridViewModelTriggerPropertySpec {
+// `@unchecked Sendable`: Promise and main-actor closures capture it; its stored properties are immutable after init; the listener map is lock-guarded.
+final class HybridViewModelTriggerProperty: HybridViewModelTriggerPropertySpec, @unchecked Sendable {
   private let instance: ViewModelInstance
   private let prop: TriggerProperty
-  private var listenerTasks: [UUID: Task<Void, any Error>] = [:]
+  private let listeners = PropertyListenerStore()
 
-  init(instance: ViewModelInstance, path: String) {
+  init(instance: ViewModelInstance, path: String) throws {
     self.instance = instance
     self.prop = TriggerProperty(path: path)
-    super.init()
+    try super.init()
   }
 
   func trigger() {
@@ -20,28 +21,24 @@ class HybridViewModelTriggerProperty: HybridViewModelTriggerPropertySpec {
     }
   }
 
-  func addListener(onChanged: @escaping () -> Void) throws -> () -> Void {
-    let id = UUID()
+  func addListener(onChanged: any Callback<(), Void>) throws -> any Callback<(), Void> {
     // Capture the dependencies, not self: the infinite stream loop would
     // otherwise keep this wrapper alive until listeners are removed
     // explicitly, making the deinit cancelAll() safety net unreachable.
     let inst = instance
     let p = prop
-    let task = Task { @MainActor in
-      for try await _ in inst.stream(of: p) {
-        onChanged()
-      }
-    }
-    listenerTasks[id] = task
-    return { [weak self] in
-      self?.listenerTasks[id]?.cancel()
-      self?.listenerTasks.removeValue(forKey: id)
-    }
+    return listeners.register(Task { @MainActor in
+      // Like 0.5.20, a stream that ends or throws ends the listener.
+      do {
+        for try await _ in inst.stream(of: p) {
+          onChanged.callAndForget()
+        }
+      } catch {}
+    })
   }
 
   func removeListeners() throws {
-    listenerTasks.values.forEach { $0.cancel() }
-    listenerTasks.removeAll()
+    listeners.cancelAll()
   }
 
   func dispose() throws {
@@ -49,6 +46,6 @@ class HybridViewModelTriggerProperty: HybridViewModelTriggerPropertySpec {
   }
 
   deinit {
-    listenerTasks.values.forEach { $0.cancel() }
+    listeners.cancelAll()
   }
 }

@@ -1,13 +1,16 @@
 import NitroModules
 import RiveRuntime
 
-class HybridViewModelColorProperty: HybridViewModelColorPropertySpec, ValuedPropertyProtocol {
+// `@unchecked Sendable`: main-thread Promise closures capture it; `property` is set at init
+// and only touched on the main thread.
+final class HybridViewModelColorProperty: HybridViewModelColorPropertySpec, ValuedPropertyProtocol, @unchecked Sendable {
   var property: ColorPropertyType!
-  lazy var helper = PropertyListenerHelper(property: property!)
+  let helper: PropertyListenerHelper<ColorPropertyType>
   
-  init(property: ColorPropertyType) {
+  init(property: ColorPropertyType) throws {
     self.property = property
-    super.init()
+    self.helper = PropertyListenerHelper(property: property)
+    try super.init()
   }
 
   var value: Double {
@@ -15,24 +18,24 @@ class HybridViewModelColorProperty: HybridViewModelColorPropertySpec, ValuedProp
     set { MainThread.run { property.value = UIColor(argb: Int(newValue)) } }
   }
 
-  func getValueAsync() throws -> Promise<Double> {
-    return Promise.onMain { self.property.value.toHexDouble() }
+  func getValueAsync() throws -> any Promise<Double> {
+    return .parallel(.main) { self.property.value.toHexDouble() }
   }
 
   func set(value: Double) throws {
     MainThread.run { property.value = UIColor(argb: Int(value)) }
   }
 
-  func setValueAsync(value: Double) throws -> Promise<Void> {
+  func setValueAsync(value: Double) throws -> any Promise<Void> {
     let color = UIColor(argb: Int(value))
-    // Main-thread write like every other legacy mutation — Promise.async
+    // Main-thread write like every other legacy mutation — .async
     // would race the main-thread render loop.
-    return Promise.onMain { self.property.value = color }
+    return .parallel(.main) { self.property.value = color }
   }
 
-  func addListener(onChanged: @escaping (Double) -> Void) throws -> () -> Void {
+  func addListener(onChanged: any Callback<(Double), Void>) throws -> any Callback<(), Void> {
     return helper.addListener { (color: UIColor) in
-      onChanged(color.toHexDouble())
+      onChanged.callAndForget(color.toHexDouble())
     }
   }
 }

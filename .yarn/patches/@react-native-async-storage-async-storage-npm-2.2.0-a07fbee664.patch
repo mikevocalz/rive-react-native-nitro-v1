@@ -1,0 +1,76 @@
+diff --git a/Package.swift b/Package.swift
+new file mode 100644
+index 0000000000000000000000000000000000000000..12097cd9e891529c7964c57a1e7ecdf3a65b5842
+--- /dev/null
++++ b/Package.swift
+@@ -0,0 +1,43 @@
++// swift-tools-version: 6.0
++// Scaffolded by `react-native spm scaffold` (format 20), then edited: publicHeadersPath is
++// include/ so SwiftPM accepts the target (see the header in include/). No scaffold marker: a re-scaffold skips it.
++// Cache slot: 0.88.1/dual-flavor
++// Edit the contents below if needed and re-run `npx patch-package <dep-name>`
++// to persist across `npm install`. To regenerate from the podspec, remove
++// this file (or just this marker) and re-run `npx react-native spm scaffold`.
++//
++// Package references are plain relative paths, computed when this file was
++// scaffolded. They stay correct because the file is re-scaffolded per app
++// and cache slot, and any node_modules relayout reinstalls this package
++// (dropping the file) anyway.
++
++import PackageDescription
++
++let package = Package(
++    name: "RNCAsyncStorage",
++    platforms: [.iOS("16.4")],
++    products: [
++        .library(name: "RNCAsyncStorage", targets: ["RNCAsyncStorage"]),
++    ],
++    dependencies: [
++        .package(name: "ReactNative", path: "../../../../xcframeworks"),
++        .package(name: "React-GeneratedCode", path: "../../../ios"),
++    ],
++    targets: [
++        .target(
++            name: "RNCAsyncStorage",
++            dependencies: [.product(name: "ReactHeaders", package: "ReactNative"), .product(name: "ReactNativeHeaders", package: "ReactNative"), .product(name: "ReactNativeDependenciesHeaders", package: "ReactNative"), .product(name: "ReactAppHeaders", package: "React-GeneratedCode")],
++            path: ".",
++            sources: [
++                "ios/RNCAsyncStorage.h",
++                "ios/RNCAsyncStorage.mm",
++                "ios/RNCAsyncStorageDelegate.h",
++            ],
++            publicHeadersPath: "include",
++            cSettings: [.headerSearchPath("ios"), .headerSearchPath("."), .unsafeFlags(["-include", "react-native-spm-prefix.h"])],
++            cxxSettings: [.headerSearchPath("ios"), .headerSearchPath("."), .unsafeFlags(["-include", "react-native-spm-prefix.h"]), .unsafeFlags(["-DFOLLY_NO_CONFIG", "-DFOLLY_MOBILE=1", "-DFOLLY_USE_LIBCPP=1", "-Wno-comma", "-Wno-shorten-64-to-32", "-DRCT_NEW_ARCH_ENABLED=1"]), .define("DEBUG", .when(configuration: .debug)), .define("NDEBUG", .when(configuration: .release))],
++            linkerSettings: [.linkedFramework("UIKit"), .linkedFramework("Foundation"), .linkedFramework("CoreGraphics")]
++        ),
++    ],
++    cxxLanguageStandard: .cxx20
++)
+diff --git a/include/RNCAsyncStorage/RNCAsyncStorage.h b/include/RNCAsyncStorage/RNCAsyncStorage.h
+new file mode 100644
+index 0000000000000000000000000000000000000000..0310edd890093e1aaa72fd6fa73a2c2179d23288
+--- /dev/null
++++ b/include/RNCAsyncStorage/RNCAsyncStorage.h
+@@ -0,0 +1,4 @@
++// The namespaced spelling (<RNCAsyncStorage/RNCAsyncStorage.h>) of ios/RNCAsyncStorage.h, as CocoaPods exposes it.
++// publicHeadersPath points here, not at ios/: SwiftPM treats ios/RNCAsyncStorage.h as an umbrella
++// header and rejects the target because ios/ also holds subdirectories.
++#import "../../ios/RNCAsyncStorage.h"
+diff --git a/react-native-spm-prefix.h b/react-native-spm-prefix.h
+new file mode 100644
+index 0000000000000000000000000000000000000000..76671a110d3a81b2b32c9e685350d608970380d6
+--- /dev/null
++++ b/react-native-spm-prefix.h
+@@ -0,0 +1,10 @@
++// AUTO-SCAFFOLDED by react-native spm scaffold — mirrors CocoaPods' default
++// prefix header so ObjC sources that rely on an implicit Foundation/UIKit
++// import compile under SPM (which has no prefix-header mechanism). Safe to
++// delete + regenerate via `npx react-native spm scaffold`.
++#ifdef __OBJC__
++#import <Foundation/Foundation.h>
++#if __has_include(<UIKit/UIKit.h>)
++#import <UIKit/UIKit.h>
++#endif
++#endif
+\ No newline at end of file

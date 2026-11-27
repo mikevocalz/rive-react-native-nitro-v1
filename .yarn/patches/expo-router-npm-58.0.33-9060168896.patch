@@ -1,0 +1,42 @@
+diff --git a/Package.swift b/Package.swift
+new file mode 100644
+index 0000000000000000000000000000000000000000..a12654d38126c37da6e0c63374e76b7b54b159b5
+--- /dev/null
++++ b/Package.swift
+@@ -0,0 +1,36 @@
++// swift-tools-version: 6.2
++import PackageDescription
++
++// Expo's SwiftPM plugin builds this manifest through a symlink to this directory at
++// `<app>/ios/build/generated/autolinking/expo/direct/expo-router`. Relative package paths
++// resolve against that symlink, not against this directory.
++//
++// Without a manifest the plugin generates a pure-Swift package that leaves out RNScreens:
++// it reads `s.dependency` lines from the podspec, and ExpoRouter.podspec declares RNScreens
++// with `add_dependency(s, "RNScreens")`. ios/LinkPreview imports RNScreens, so this names
++// the package React Native autolinks at `<app>/ios/build/generated/autolinking/libs/RNScreens`.
++let package = Package(
++  name: "expo-router",
++  platforms: [
++    .iOS("16.4")
++  ],
++  products: [
++    .library(name: "ExpoRouter", targets: ["ExpoRouter"])
++  ],
++  dependencies: [
++    .package(path: "../ExpoModulesCoreHeaders"),
++    .package(name: "RNScreens", path: "../../../libs/RNScreens"),
++  ],
++  targets: [
++    .target(
++      name: "ExpoRouter",
++      dependencies: [
++        .product(name: "ExpoModulesCoreHeaders", package: "ExpoModulesCoreHeaders"),
++        .product(name: "RNScreens", package: "RNScreens"),
++      ],
++      path: "ios",
++      exclude: ["ExpoRouter.podspec", "Tests"]
++    )
++  ],
++  swiftLanguageModes: [.v5]
++)

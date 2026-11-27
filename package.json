@@ -215,7 +215,14 @@
     "core-js-compat": "^3.40.0",
     "browserslist": "^4.24.4",
     "@react-native-harness/runtime@1.4.0-rc.1": "patch:@react-native-harness/runtime@npm%3A1.4.0-rc.1#./.yarn/patches/@react-native-harness-runtime-npm-1.4.0-rc.1-5f3d78d6f0.patch",
-    "@react-native-harness/bundler-metro@1.4.0-rc.1": "patch:@react-native-harness/bundler-metro@npm%3A1.4.0-rc.1#./.yarn/patches/@react-native-harness-bundler-metro-npm-1.4.0-rc.1-748c6eda8c.patch"
+    "@react-native-harness/bundler-metro@1.4.0-rc.1": "patch:@react-native-harness/bundler-metro@npm%3A1.4.0-rc.1#./.yarn/patches/@react-native-harness-bundler-metro-npm-1.4.0-rc.1-748c6eda8c.patch",
+    "@react-native-async-storage/async-storage@2.2.0": "patch:@react-native-async-storage/async-storage@npm%3A2.2.0#./.yarn/patches/@react-native-async-storage-async-storage-npm-2.2.0-a07fbee664.patch",
+    "@react-native-picker/picker@2.11.4": "patch:@react-native-picker/picker@npm%3A2.11.4#./.yarn/patches/@react-native-picker-picker-npm-2.11.4-d05159d2fd.patch",
+    "react-native-gesture-handler@~3.3.0": "patch:react-native-gesture-handler@npm%3A3.3.0#./.yarn/patches/react-native-gesture-handler-npm-3.3.0-9352fe3ab0.patch",
+    "react-native-screens@~4.30.1": "patch:react-native-screens@npm%3A4.30.1#./.yarn/patches/react-native-screens-npm-4.30.1-9fbc94c33e.patch",
+    "react-native-screens@^4.30.1 || ^5.0.0-beta.1": "patch:react-native-screens@npm%3A4.30.1#./.yarn/patches/react-native-screens-npm-4.30.1-9fbc94c33e.patch",
+    "expo-router@~58.0.33": "patch:expo-router@npm%3A58.0.33#./.yarn/patches/expo-router-npm-58.0.33-9060168896.patch",
+    "expo-screen-orientation@~58.0.4": "patch:expo-screen-orientation@npm%3A58.0.4#./.yarn/patches/expo-screen-orientation-npm-58.0.4-3e0ca2d316.patch"
   },
   "bin": {
     "rive-gen-types": "cli/rive-gen-types.js"

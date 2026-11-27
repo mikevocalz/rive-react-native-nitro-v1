@@ -18,14 +18,16 @@ final class HybridRiveFileFactory: HybridRiveFileFactorySpec, @unchecked Sendabl
   ///   - referencedAssets: Optional referenced assets.
   /// - Returns: A promise resolving to a `HybridRiveFileSpec`.
   /// - Throws: Runtime errors if any step fails.
-  func genericFrom<CheckResult, Prepared>(
-    check: @escaping () throws -> CheckResult,
-    prepare: @escaping (CheckResult) async throws -> Prepared,
-    fileWithCustomAssetLoader: @escaping (Prepared, @escaping LoadAsset) throws -> RiveFile,
-    file: @escaping (Prepared) throws -> RiveFile,
+  func genericFrom<CheckResult: Sendable, Prepared: Sendable>(
+    check: @escaping @Sendable () throws -> CheckResult,
+    prepare: @escaping @Sendable (CheckResult) async throws -> Prepared,
+    fileWithCustomAssetLoader: @escaping @Sendable (Prepared, @escaping LoadAsset) throws -> RiveFile,
+    file: @escaping @Sendable (Prepared) throws -> RiveFile,
     referencedAssets: ReferencedAssetsType?
-  ) throws -> Promise<(any HybridRiveFileSpec)> {
-    return Promise.async {
+  ) throws -> any Promise<(any HybridRiveFileSpec)> {
+    // Nitro converted this value for this call alone; nothing else references it.
+    nonisolated(unsafe) let referencedAssets = referencedAssets
+    return .async {
       do {
         let checked = try check()
         let prepared = try await prepare(checked)
@@ -56,18 +58,16 @@ final class HybridRiveFileFactory: HybridRiveFileFactorySpec, @unchecked Sendabl
                 file: riveFile, cache: referencedAssetCache.value, factory: factoryCache.value,
                 loader: customLoader != nil ? assetLoader : nil
               )
-              DispatchQueue.main.async {
-                continuation.resume(returning: result)
-              }
+              // 0.5.20 resumed from the main queue; the awaiting task continues on its own
+              // executor either way, so the result is handed over here.
+              continuation.resume(returning: result)
             } catch {
-              DispatchQueue.main.async {
-                continuation.resume(throwing: error)
-              }
+              continuation.resume(throwing: error)
             }
           }
         }
 
-        let hybridRiveFile = HybridRiveFile()
+        let hybridRiveFile = try HybridRiveFile()
         hybridRiveFile.riveFile = result.file
         hybridRiveFile.referencedAssetCache = result.cache
         if let factory = result.factory {
@@ -76,21 +76,20 @@ final class HybridRiveFileFactory: HybridRiveFileFactorySpec, @unchecked Sendabl
         hybridRiveFile.assetLoader = result.loader
         return hybridRiveFile
       } catch let error as NSError {
-        throw RuntimeError.error(
-          withMessage: "Failed to download Rive file: \(error.localizedDescription)")
+        throw RuntimeError("Failed to download Rive file: \(error.localizedDescription)")
       } catch {
-        throw RuntimeError.error(withMessage: "Unknown error occurred while downloading Rive file")
+        throw RuntimeError("Unknown error occurred while downloading Rive file")
       }
     }
   }
 
   // MARK: Public Methods
   func fromURL(url: String, loadCdn: Bool, referencedAssets: ReferencedAssetsType?) throws
-    -> Promise<(any HybridRiveFileSpec)> {
+    -> any Promise<(any HybridRiveFileSpec)> {
     return try genericFrom(
       check: {
         guard let url = URL(string: url) else {
-          throw RuntimeError.error(withMessage: "Invalid URL: \(url)")
+          throw RuntimeError("Invalid URL: \(url)")
         }
         return url
       },
@@ -104,14 +103,14 @@ final class HybridRiveFileFactory: HybridRiveFileFactorySpec, @unchecked Sendabl
   }
 
   func fromFileURL(fileURL: String, loadCdn: Bool, referencedAssets: ReferencedAssetsType?) throws
-    -> Promise<(any HybridRiveFileSpec)> {
+    -> any Promise<(any HybridRiveFileSpec)> {
     return try genericFrom(
       check: {
         guard let url = URL(string: fileURL) else {
-          throw RuntimeError.error(withMessage: "Invalid URL: \(fileURL)")
+          throw RuntimeError("Invalid URL: \(fileURL)")
         }
         guard url.isFileURL else {
-          throw RuntimeError.error(withMessage: "fromFileURL: URL must be a file URL: \(fileURL)")
+          throw RuntimeError("fromFileURL: URL must be a file URL: \(fileURL)")
         }
         return url
       },
@@ -125,11 +124,11 @@ final class HybridRiveFileFactory: HybridRiveFileFactorySpec, @unchecked Sendabl
   }
 
   func fromResource(resource: String, loadCdn: Bool, referencedAssets: ReferencedAssetsType?) throws
-    -> Promise<(any HybridRiveFileSpec)> {
+    -> any Promise<(any HybridRiveFileSpec)> {
     return try genericFrom(
       check: {
         guard Bundle.main.path(forResource: resource, ofType: "riv") != nil else {
-          throw RuntimeError.error(withMessage: "Could not find Rive file: \(resource).riv")
+          throw RuntimeError("Could not find Rive file: \(resource).riv")
         }
         return resource
       },
@@ -142,12 +141,12 @@ final class HybridRiveFileFactory: HybridRiveFileFactorySpec, @unchecked Sendabl
     )
   }
 
-  func fromResource(resource: String, loadCdn: Bool) throws -> Promise<(any HybridRiveFileSpec)> {
+  func fromResource(resource: String, loadCdn: Bool) throws -> any Promise<(any HybridRiveFileSpec)> {
     return try fromResource(resource: resource, loadCdn: loadCdn, referencedAssets: nil)
   }
 
   func fromBytes(bytes: ArrayBuffer, loadCdn: Bool, referencedAssets: ReferencedAssetsType?)
-    throws -> Promise<
+    throws -> any Promise<
       (any HybridRiveFileSpec)
     > {
     let data = bytes.toData(copyIfNeeded: false)

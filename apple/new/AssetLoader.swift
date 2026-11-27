@@ -58,8 +58,9 @@ final class AssetLoader {
 
     return await withTaskGroup(of: RegisteredAsset?.self) { group in
       for (name, asset) in assets {
+        let source = ReferencedAssetSource(asset)
         group.addTask { @MainActor in
-          await self.loadAndRegisterAsset(name: name, asset: asset, worker: worker)
+          await self.loadAndRegisterAsset(name: name, asset: source, worker: worker)
         }
       }
       var registered: [RegisteredAsset] = []
@@ -73,7 +74,7 @@ final class AssetLoader {
   @MainActor
   private static func loadAndRegisterAsset(
     name: String,
-    asset: ResolvedReferencedAsset,
+    asset: ReferencedAssetSource,
     worker: Worker
   ) async -> RegisteredAsset? {
     do {
@@ -104,14 +105,14 @@ final class AssetLoader {
     }
   }
 
-  private static func loadAssetData(_ asset: ResolvedReferencedAsset) async throws -> Data {
-    guard let dataSource = try DataSourceResolver.resolve(from: asset) else {
+  private static func loadAssetData(_ asset: ReferencedAssetSource) async throws -> Data {
+    guard let dataSource = try DataSourceResolver.resolve(from: asset.resolvedAsset) else {
       return Data()
     }
     return try await dataSource.createLoader().load(from: dataSource)
   }
 
-  private static func inferAssetType(from asset: ResolvedReferencedAsset, data: Data) -> AssetType? {
+  private static func inferAssetType(from asset: ReferencedAssetSource, data: Data) -> AssetType? {
     if let sourceUrl = asset.sourceUrl {
       if let type = AssetType(fromName: sourceUrl) {
         return type

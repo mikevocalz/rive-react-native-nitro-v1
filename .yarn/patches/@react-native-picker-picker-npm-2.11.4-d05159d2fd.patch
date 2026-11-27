@@ -1,0 +1,82 @@
+diff --git a/Package.swift b/Package.swift
+new file mode 100644
+index 0000000000000000000000000000000000000000..fecf4f87cc15174996c90f93637dd0c056525cb1
+--- /dev/null
++++ b/Package.swift
+@@ -0,0 +1,49 @@
++// swift-tools-version: 6.0
++// Scaffolded by `react-native spm scaffold` (format 20), then edited: publicHeadersPath is
++// include/ so SwiftPM accepts the target (see the header in include/). No scaffold marker: a re-scaffold skips it.
++// Cache slot: 0.88.1/dual-flavor
++// Edit the contents below if needed and re-run `npx patch-package <dep-name>`
++// to persist across `npm install`. To regenerate from the podspec, remove
++// this file (or just this marker) and re-run `npx react-native spm scaffold`.
++//
++// Package references are plain relative paths, computed when this file was
++// scaffolded. They stay correct because the file is re-scaffolded per app
++// and cache slot, and any node_modules relayout reinstalls this package
++// (dropping the file) anyway.
++
++import PackageDescription
++
++let package = Package(
++    name: "RNCPicker",
++    platforms: [.iOS("16.4")],
++    products: [
++        .library(name: "RNCPicker", targets: ["RNCPicker"]),
++    ],
++    dependencies: [
++        .package(name: "ReactNative", path: "../../../../xcframeworks"),
++        .package(name: "React-GeneratedCode", path: "../../../ios"),
++    ],
++    targets: [
++        .target(
++            name: "RNCPicker",
++            dependencies: [.product(name: "ReactHeaders", package: "ReactNative"), .product(name: "ReactNativeHeaders", package: "ReactNative"), .product(name: "ReactNativeDependenciesHeaders", package: "ReactNative"), .product(name: "ReactAppHeaders", package: "React-GeneratedCode")],
++            path: ".",
++            sources: [
++                "ios/RNCPicker.h",
++                "ios/RNCPicker.mm",
++                "ios/RNCPickerComponentView.h",
++                "ios/RNCPickerComponentView.mm",
++                "ios/RNCPickerFabricConversions.h",
++                "ios/RNCPickerLabel.h",
++                "ios/RNCPickerLabel.mm",
++                "ios/RNCPickerManager.h",
++                "ios/RNCPickerManager.mm",
++            ],
++            publicHeadersPath: "include",
++            cSettings: [.headerSearchPath("ios"), .headerSearchPath("."), .unsafeFlags(["-include", "react-native-spm-prefix.h"])],
++            cxxSettings: [.headerSearchPath("ios"), .headerSearchPath("."), .unsafeFlags(["-include", "react-native-spm-prefix.h"]), .define("DEBUG", .when(configuration: .debug)), .define("NDEBUG", .when(configuration: .release))],
++            linkerSettings: [.linkedFramework("UIKit"), .linkedFramework("Foundation"), .linkedFramework("CoreGraphics")]
++        ),
++    ],
++    cxxLanguageStandard: .cxx20
++)
+diff --git a/include/RNCPicker/RNCPicker.h b/include/RNCPicker/RNCPicker.h
+new file mode 100644
+index 0000000000000000000000000000000000000000..6de6f94085e5907f42cba9f3f3cf112bb37519a9
+--- /dev/null
++++ b/include/RNCPicker/RNCPicker.h
+@@ -0,0 +1,4 @@
++// The namespaced spelling (<RNCPicker/RNCPicker.h>) of ios/RNCPicker.h, as CocoaPods exposes it.
++// publicHeadersPath points here, not at ios/: SwiftPM treats ios/RNCPicker.h as an umbrella
++// header and rejects the target because ios/ also holds subdirectories.
++#import "../../ios/RNCPicker.h"
+diff --git a/react-native-spm-prefix.h b/react-native-spm-prefix.h
+new file mode 100644
+index 0000000000000000000000000000000000000000..76671a110d3a81b2b32c9e685350d608970380d6
+--- /dev/null
++++ b/react-native-spm-prefix.h
+@@ -0,0 +1,10 @@
++// AUTO-SCAFFOLDED by react-native spm scaffold — mirrors CocoaPods' default
++// prefix header so ObjC sources that rely on an implicit Foundation/UIKit
++// import compile under SPM (which has no prefix-header mechanism). Safe to
++// delete + regenerate via `npx react-native spm scaffold`.
++#ifdef __OBJC__
++#import <Foundation/Foundation.h>
++#if __has_include(<UIKit/UIKit.h>)
++#import <UIKit/UIKit.h>
++#endif
++#endif
+\ No newline at end of file

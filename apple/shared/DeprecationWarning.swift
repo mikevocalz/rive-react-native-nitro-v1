@@ -1,9 +1,8 @@
 enum DeprecationWarning {
-    private static var warned = Set<String>()
+    private static let warned = Locked(Set<String>())
 
     static func warn(_ method: String, replacement: String) {
-        guard !warned.contains(method) else { return }
-        warned.insert(method)
+        guard warned.withLock({ $0.insert(method).inserted }) else { return }
         RiveLog.w("Deprecation",
             "'\(method)' is deprecated and blocks the JS thread. Use '\(replacement)' instead.")
     }

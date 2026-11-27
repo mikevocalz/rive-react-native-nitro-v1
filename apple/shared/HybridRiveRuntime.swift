@@ -5,7 +5,7 @@ final class HybridRiveRuntime: HybridRiveRuntimeSpec {
 
   var initError: String? { nil }
 
-  func initialize() throws -> Promise<Void> {
+  func initialize() throws -> any Promise<Void> {
     return .resolved()
   }
 

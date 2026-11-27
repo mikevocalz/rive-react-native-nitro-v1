@@ -6,34 +6,32 @@ import RiveRuntime
 /// loaded); later calls are logged and ignored.
 enum RiveWorkerConfig {
   private static let tag = "RiveWorkerConfig"
-  private static let lock = NSLock()
-  private static var requestedGPUCanvas = false
-  private static var resolvedGPUCanvas: Bool?
+  private static let state = Locked<(requestedGPUCanvas: Bool, resolvedGPUCanvas: Bool?)>((false, nil))
 
   static func setGPUCanvasEnabled(_ enabled: Bool) {
-    lock.lock()
-    defer { lock.unlock() }
-    if let resolved = resolvedGPUCanvas {
+    let resolved = state.withLock { state -> Bool? in
+      if let resolved = state.resolvedGPUCanvas { return resolved }
+      state.requestedGPUCanvas = enabled
+      return nil
+    }
+    if let resolved {
       RiveLog.w(
         tag,
         "setGPUCanvasEnabled(\(enabled)) ignored: the shared render worker already exists "
           + "(GPU Canvas \(resolved ? "enabled" : "disabled")). Call it before loading any Rive files.")
-      return
     }
-    requestedGPUCanvas = enabled
   }
 
   static var isGPUCanvasEnabled: Bool {
-    lock.lock()
-    defer { lock.unlock() }
-    return resolvedGPUCanvas ?? requestedGPUCanvas
+    state.withLock { $0.resolvedGPUCanvas ?? $0.requestedGPUCanvas }
   }
 
   static func resolveForWorker() -> Worker.Configuration {
-    lock.lock()
-    defer { lock.unlock() }
-    let enabled = resolvedGPUCanvas ?? requestedGPUCanvas
-    resolvedGPUCanvas = enabled
+    let enabled = state.withLock { state -> Bool in
+      let enabled = state.resolvedGPUCanvas ?? state.requestedGPUCanvas
+      state.resolvedGPUCanvas = enabled
+      return enabled
+    }
     return .init(enableGPUCanvas: enabled)
   }
 }

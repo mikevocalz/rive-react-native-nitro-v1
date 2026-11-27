@@ -1,12 +1,13 @@
 import NitroModules
 import RiveRuntime
 
-class HybridBindableArtboard: HybridBindableArtboardSpec {
+// `@unchecked Sendable`: `bindableArtboard` is read on the main thread and cleared by dispose(), as in 0.5.20.
+final class HybridBindableArtboard: HybridBindableArtboardSpec, @unchecked Sendable {
   internal var bindableArtboard: RiveBindableArtboard?
 
-  init(bindableArtboard: RiveBindableArtboard) {
+  init(bindableArtboard: RiveBindableArtboard) throws {
     self.bindableArtboard = bindableArtboard
-    super.init()
+    try super.init()
   }
 
   var artboardName: String {

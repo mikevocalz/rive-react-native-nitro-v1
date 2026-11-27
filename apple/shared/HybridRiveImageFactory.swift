@@ -2,25 +2,25 @@ import NitroModules
 import RiveRuntime
 
 final class HybridRiveImageFactory: HybridRiveImageFactorySpec {
-  private func loadFromDataSource(_ source: DataSource) -> Promise<(any HybridRiveImageSpec)> {
-    return Promise.async {
+  private func loadFromDataSource(_ source: DataSource) -> any Promise<(any HybridRiveImageSpec)> {
+    return .async {
       let data = try await source.createLoader().load(from: source)
       guard let renderImage = RiveRenderImage(data: data) else {
-        throw RuntimeError.error(withMessage: "Failed to decode image")
+        throw RuntimeError("Failed to decode image")
       }
-      return HybridRiveImage(renderImage: renderImage, rawData: data)
+      return try HybridRiveImage(renderImage: renderImage, rawData: data)
     }
   }
 
-  func loadFromURLAsync(url: String) throws -> Promise<(any HybridRiveImageSpec)> {
+  func loadFromURLAsync(url: String) throws -> any Promise<(any HybridRiveImageSpec)> {
     return loadFromDataSource(try .fromURL(string: url))
   }
 
-  func loadFromResourceAsync(resource: String) throws -> Promise<(any HybridRiveImageSpec)> {
+  func loadFromResourceAsync(resource: String) throws -> any Promise<(any HybridRiveImageSpec)> {
     return loadFromDataSource(.bundle(nameWithExtension: resource))
   }
 
-  func loadFromBytesAsync(bytes: ArrayBuffer) throws -> Promise<(any HybridRiveImageSpec)> {
+  func loadFromBytesAsync(bytes: ArrayBuffer) throws -> any Promise<(any HybridRiveImageSpec)> {
     return loadFromDataSource(.bytes(from: bytes))
   }
 }

@@ -1,17 +1,18 @@
 import RiveRuntime
 import NitroModules
 
-class HybridViewModelListProperty: HybridViewModelListPropertySpec {
+// `@unchecked Sendable`: Promise and main-actor closures capture it; its stored properties are immutable after init.
+final class HybridViewModelListProperty: HybridViewModelListPropertySpec, @unchecked Sendable {
   private let vmiInstance: ViewModelInstance
   private let prop: ListProperty
   private let worker: Worker
   // Note: the concurrency API doesn't validate property paths — non-existent
   // properties return garbage values instead of throwing.
-  init(instance: ViewModelInstance, path: String, worker: Worker) {
+  init(instance: ViewModelInstance, path: String, worker: Worker) throws {
     self.vmiInstance = instance
     self.prop = ListProperty(path: path)
     self.worker = worker
-    super.init()
+    try super.init()
   }
 
   // Deprecated: Use getLengthAsync instead
@@ -27,20 +28,21 @@ class HybridViewModelListProperty: HybridViewModelListPropertySpec {
     }
   }
 
-  func getLengthAsync() throws -> Promise<Double> {
+  func getLengthAsync() throws -> any Promise<Double> {
     let inst = vmiInstance
     let p = prop
-    return Promise.async {
+    return .async {
       try await Double(inst.size(of: p))
     }
   }
 
-  private func requireIndexInBounds(_ index: Int32, allowEnd: Bool = false) async throws {
+  private static func requireIndexInBounds(
+    _ index: Int32, of prop: ListProperty, in vmiInstance: ViewModelInstance, allowEnd: Bool = false
+  ) async throws {
     let size = try await Int32(vmiInstance.size(of: prop))
     let max = allowEnd ? size : size - 1
     if index < 0 || index > max {
-      throw RuntimeError.error(
-        withMessage: "index \(index) out of bounds for list of size \(size)")
+      throw RuntimeError("index \(index) out of bounds for list of size \(size)")
     }
   }
 
@@ -51,7 +53,7 @@ class HybridViewModelListProperty: HybridViewModelListPropertySpec {
     let size = try await Int32(vmiInstance.size(of: prop))
     if idx < 0 || idx >= size { return nil }
     let vmi = try await vmiInstance.value(of: prop, at: idx)
-    return HybridViewModelInstance(viewModelInstance: vmi, worker: worker)
+    return try HybridViewModelInstance(viewModelInstance: vmi, worker: worker)
   }
 
   // Deprecated: Use getInstanceAtAsync instead
@@ -60,15 +62,15 @@ class HybridViewModelListProperty: HybridViewModelListPropertySpec {
     return try blockingAsync { try await self.fetchInstance(at: index) }
   }
 
-  func getInstanceAtAsync(index: Double) throws -> Promise<(any HybridViewModelInstanceSpec)?> {
-    return Promise.async { try await self.fetchInstance(at: index) }
+  func getInstanceAtAsync(index: Double) throws -> any Promise<(any HybridViewModelInstanceSpec)?> {
+    return .async { try await self.fetchInstance(at: index) }
   }
 
   // Deprecated: Use addInstanceAsync instead
   func addInstance(instance: any HybridViewModelInstanceSpec) throws {
     DeprecationWarning.warn("ListProperty.addInstance", replacement: "addInstanceAsync")
     guard let hybridInstance = instance as? HybridViewModelInstance else {
-      throw RuntimeError.error(withMessage: "Expected HybridViewModelInstance")
+      throw RuntimeError("Expected HybridViewModelInstance")
     }
     let vmi = hybridInstance.viewModelInstance
     let inst = vmiInstance
@@ -82,7 +84,7 @@ class HybridViewModelListProperty: HybridViewModelListPropertySpec {
   func addInstanceAt(instance: any HybridViewModelInstanceSpec, index: Double) throws -> Bool {
     DeprecationWarning.warn("ListProperty.addInstanceAt", replacement: "addInstanceAtAsync")
     guard let hybridInstance = instance as? HybridViewModelInstance else {
-      throw RuntimeError.error(withMessage: "Expected HybridViewModelInstance")
+      throw RuntimeError("Expected HybridViewModelInstance")
     }
     let vmi = hybridInstance.viewModelInstance
     let inst = vmiInstance
@@ -98,7 +100,7 @@ class HybridViewModelListProperty: HybridViewModelListPropertySpec {
   func removeInstance(instance: any HybridViewModelInstanceSpec) throws {
     DeprecationWarning.warn("ListProperty.removeInstance", replacement: "removeInstanceAsync")
     guard let hybridInstance = instance as? HybridViewModelInstance else {
-      throw RuntimeError.error(withMessage: "Expected HybridViewModelInstance")
+      throw RuntimeError("Expected HybridViewModelInstance")
     }
     let vmi = hybridInstance.viewModelInstance
     let inst = vmiInstance
@@ -132,70 +134,70 @@ class HybridViewModelListProperty: HybridViewModelListPropertySpec {
     return true
   }
 
-  func addInstanceAsync(instance: any HybridViewModelInstanceSpec) throws -> Promise<Void> {
+  func addInstanceAsync(instance: any HybridViewModelInstanceSpec) throws -> any Promise<Void> {
     guard let hybridInstance = instance as? HybridViewModelInstance else {
-      throw RuntimeError.error(withMessage: "Expected HybridViewModelInstance")
+      throw RuntimeError("Expected HybridViewModelInstance")
     }
     let vmi = hybridInstance.viewModelInstance
     let inst = vmiInstance
     let p = prop
-    return Promise.async { @MainActor in
+    return .async { @MainActor in
       inst.appendInstance(vmi, to: p)
     }
   }
 
-  func addInstanceAtAsync(instance: any HybridViewModelInstanceSpec, index: Double) throws -> Promise<Void> {
+  func addInstanceAtAsync(instance: any HybridViewModelInstanceSpec, index: Double) throws -> any Promise<Void> {
     guard let hybridInstance = instance as? HybridViewModelInstance else {
-      throw RuntimeError.error(withMessage: "Expected HybridViewModelInstance")
+      throw RuntimeError("Expected HybridViewModelInstance")
     }
     let vmi = hybridInstance.viewModelInstance
     let inst = vmiInstance
     let p = prop
     let idx = Int32(index)
-    return Promise.async { @MainActor in
-      try await self.requireIndexInBounds(idx, allowEnd: true)
+    return .async { @MainActor in
+      try await Self.requireIndexInBounds(idx, of: p, in: inst, allowEnd: true)
       inst.insertInstance(vmi, to: p, at: idx)
     }
   }
 
-  func removeInstanceAsync(instance: any HybridViewModelInstanceSpec) throws -> Promise<Void> {
+  func removeInstanceAsync(instance: any HybridViewModelInstanceSpec) throws -> any Promise<Void> {
     guard let hybridInstance = instance as? HybridViewModelInstance else {
-      throw RuntimeError.error(withMessage: "Expected HybridViewModelInstance")
+      throw RuntimeError("Expected HybridViewModelInstance")
     }
     let vmi = hybridInstance.viewModelInstance
     let inst = vmiInstance
     let p = prop
-    return Promise.async { @MainActor in
+    return .async { @MainActor in
       inst.removeInstance(vmi, from: p)
     }
   }
 
-  func removeInstanceAtAsync(index: Double) throws -> Promise<Void> {
+  func removeInstanceAtAsync(index: Double) throws -> any Promise<Void> {
     let inst = vmiInstance
     let p = prop
     let idx = Int32(index)
-    return Promise.async { @MainActor in
-      try await self.requireIndexInBounds(idx)
+    return .async { @MainActor in
+      try await Self.requireIndexInBounds(idx, of: p, in: inst)
       inst.removeInstance(at: idx, from: p)
     }
   }
 
-  func swapAsync(index1: Double, index2: Double) throws -> Promise<Void> {
+  func swapAsync(index1: Double, index2: Double) throws -> any Promise<Void> {
     let inst = vmiInstance
     let p = prop
     let idx1 = Int32(index1)
     let idx2 = Int32(index2)
-    return Promise.async { @MainActor in
-      try await self.requireIndexInBounds(idx1)
-      try await self.requireIndexInBounds(idx2)
+    return .async { @MainActor in
+      try await Self.requireIndexInBounds(idx1, of: p, in: inst)
+      try await Self.requireIndexInBounds(idx2, of: p, in: inst)
       inst.swapInstance(atIndex: idx1, withIndex: idx2, in: p)
     }
   }
 
-  func addListener(onChanged: @escaping () -> Void) throws -> () -> Void {
+  func addListener(onChanged: any Callback<(), Void>) throws -> any Callback<(), Void> {
     // List change notifications may not be available in experimental API
     // Return empty cleanup function for now
-    return {}
+    return .native {}
   }
 
   func removeListeners() throws {}

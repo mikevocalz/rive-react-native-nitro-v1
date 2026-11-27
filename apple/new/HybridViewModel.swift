@@ -1,15 +1,17 @@
 import RiveRuntime
 import NitroModules
 
-class HybridViewModel: HybridViewModelSpec {
+// `@unchecked Sendable`: Promise and main-actor closures capture it; its stored properties are immutable after init.
+final class HybridViewModel: HybridViewModelSpec, @unchecked Sendable {
   private let file: File
   private let vmName: String
   let worker: Worker
 
-  init(file: File, vmName: String, worker: Worker) {
+  init(file: File, vmName: String, worker: Worker) throws {
     self.file = file
     self.vmName = vmName
     self.worker = worker
+    try super.init()
   }
 
   var modelName: String { vmName }
@@ -34,28 +36,28 @@ class HybridViewModel: HybridViewModelSpec {
     }
   }
 
-  func getPropertiesAsync() throws -> Promise<[ViewModelPropertyInfo]> {
-    return Promise.async {
+  func getPropertiesAsync() throws -> any Promise<[ViewModelPropertyInfo]> {
+    return .async {
       let props = try await self.file.getProperties(of: self.vmName)
       return props.map { ViewModelPropertyInfo(name: $0.name, type: mapPropertyType($0.type)) }
     }
   }
 
-  func getPropertyCountAsync() throws -> Promise<Double> {
-    return Promise.async {
+  func getPropertyCountAsync() throws -> any Promise<Double> {
+    return .async {
       Double(try await self.file.getProperties(of: self.vmName).count)
     }
   }
 
-  func getInstanceCountAsync() throws -> Promise<Double> {
-    return Promise.async {
+  func getInstanceCountAsync() throws -> any Promise<Double> {
+    return .async {
       Double(try await self.file.getInstanceNames(of: self.vmName).count)
     }
   }
 
   private func createDefaultInstanceImpl() async throws -> (any HybridViewModelInstanceSpec)? {
     let vmi = try await self.file.createViewModelInstance(.viewModelDefault(from: .name(self.vmName)))
-    return HybridViewModelInstance(viewModelInstance: vmi, worker: self.worker, file: self.file, vmName: self.vmName)
+    return try HybridViewModelInstance(viewModelInstance: vmi, worker: self.worker, file: self.file, vmName: self.vmName)
   }
 
   private func createInstanceByIndexImpl(index: Double) async throws -> (any HybridViewModelInstanceSpec)? {
@@ -64,7 +66,7 @@ class HybridViewModel: HybridViewModelSpec {
     guard idx >= 0 && idx < names.count else { return nil }
     let name = names[idx]
     let vmi = try await self.file.createViewModelInstance(.name(name, from: .name(self.vmName)))
-    return HybridViewModelInstance(viewModelInstance: vmi, worker: self.worker, instanceName: name, file: self.file, vmName: self.vmName)
+    return try HybridViewModelInstance(viewModelInstance: vmi, worker: self.worker, instanceName: name, file: self.file, vmName: self.vmName)
   }
 
   // Deprecated: Use createInstanceByNameAsync instead
@@ -75,7 +77,7 @@ class HybridViewModel: HybridViewModelSpec {
 
   private func createInstanceByNameImpl(name: String) async throws -> (any HybridViewModelInstanceSpec)? {
     let vmi = try await self.file.createViewModelInstance(.name(name, from: .name(self.vmName)))
-    return HybridViewModelInstance(viewModelInstance: vmi, worker: self.worker, instanceName: name, file: self.file, vmName: self.vmName)
+    return try HybridViewModelInstance(viewModelInstance: vmi, worker: self.worker, instanceName: name, file: self.file, vmName: self.vmName)
   }
 
   // Deprecated: Use createInstanceByNameAsync instead
@@ -84,8 +86,8 @@ class HybridViewModel: HybridViewModelSpec {
     return try blockingAsync { try await self.createInstanceByNameImpl(name: name) }
   }
 
-  func createInstanceByNameAsync(name: String) throws -> Promise<(any HybridViewModelInstanceSpec)?> {
-    return Promise.async { try await self.createInstanceByNameImpl(name: name) }
+  func createInstanceByNameAsync(name: String) throws -> any Promise<(any HybridViewModelInstanceSpec)?> {
+    return .async { try await self.createInstanceByNameImpl(name: name) }
   }
 
   // Deprecated: Use createDefaultInstanceAsync instead
@@ -94,13 +96,13 @@ class HybridViewModel: HybridViewModelSpec {
     return try blockingAsync { try await self.createDefaultInstanceImpl() }
   }
 
-  func createDefaultInstanceAsync() throws -> Promise<(any HybridViewModelInstanceSpec)?> {
-    return Promise.async { try await self.createDefaultInstanceImpl() }
+  func createDefaultInstanceAsync() throws -> any Promise<(any HybridViewModelInstanceSpec)?> {
+    return .async { try await self.createDefaultInstanceImpl() }
   }
 
   private func createInstanceImpl() async throws -> (any HybridViewModelInstanceSpec)? {
     let vmi = try await self.file.createViewModelInstance(.blank(from: .name(self.vmName)))
-    return HybridViewModelInstance(viewModelInstance: vmi, worker: self.worker, file: self.file, vmName: self.vmName)
+    return try HybridViewModelInstance(viewModelInstance: vmi, worker: self.worker, file: self.file, vmName: self.vmName)
   }
 
   // Deprecated: Use createBlankInstanceAsync instead
@@ -109,8 +111,8 @@ class HybridViewModel: HybridViewModelSpec {
     return try blockingAsync { try await self.createInstanceImpl() }
   }
 
-  func createBlankInstanceAsync() throws -> Promise<(any HybridViewModelInstanceSpec)?> {
-    return Promise.async { try await self.createInstanceImpl() }
+  func createBlankInstanceAsync() throws -> any Promise<(any HybridViewModelInstanceSpec)?> {
+    return .async { try await self.createInstanceImpl() }
   }
 }
 
