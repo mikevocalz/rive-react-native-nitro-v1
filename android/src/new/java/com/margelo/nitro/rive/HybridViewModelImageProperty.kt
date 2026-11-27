@@ -7,6 +7,7 @@ import app.rive.Result
 import app.rive.RiveResourceClosedException
 import app.rive.core.CommandQueue
 import com.facebook.proguard.annotations.DoNotStrip
+import com.margelo.nitro.core.Callback
 import com.margelo.nitro.core.Promise
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -72,9 +73,9 @@ class HybridViewModelImageProperty internal constructor(
     return promise
   }
 
-  override fun addListener(onChanged: () -> Unit): () -> Unit {
+  override fun addListener(onChanged: Callback<() -> Unit>): Callback<() -> Unit> {
     // Image property listeners not supported in experimental API
-    return {}
+    return {}.toListenerRemover()
   }
 
   override fun removeListeners() {

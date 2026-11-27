@@ -4,7 +4,9 @@ import androidx.annotation.Keep
 import com.facebook.proguard.annotations.DoNotStrip
 import com.facebook.react.bridge.UiThreadUtil
 import com.facebook.react.uimanager.ThemedReactContext
+import com.margelo.nitro.core.Callback
 import com.margelo.nitro.core.Promise
+import com.margelo.nitro.core.invoke
 import com.rive.BindData
 import com.rive.RiveReactNativeView
 import com.rive.ViewConfiguration
@@ -45,7 +47,7 @@ object DefaultConfiguration {
 @Keep
 @DoNotStrip
 class HybridRiveView(val context: ThemedReactContext) : HybridRiveViewSpec() {
-  companion object {
+  companion object : HybridRiveViewSpec.Companion {
     private const val TAG = "HybridRiveView"
   }
 
@@ -128,7 +130,7 @@ class HybridRiveView(val context: ThemedReactContext) : HybridRiveViewSpec() {
         dataBindingChanged = true
       }
     }
-  override var onError: (error: RiveError) -> Unit = {}
+  override var onError: Callback<(error: RiveError) -> Unit> = Callback.Arity1 { _: RiveError -> }
 
   override fun awaitViewReady(): Promise<Boolean> {
     return Promise.async {
@@ -167,7 +169,7 @@ class HybridRiveView(val context: ThemedReactContext) : HybridRiveViewSpec() {
   override fun reset(): Promise<Unit> = Promise.async { view.reset() }
   override fun playIfNeeded() = view.playIfNeeded()
 
-  override fun onEventListener(onEvent: (event: UnifiedRiveEvent) -> Unit) {
+  override fun onEventListener(onEvent: Callback<(event: UnifiedRiveEvent) -> Unit>) {
     throw UnsupportedOperationException("Events are not supported in the experimental Android API")
   }
 

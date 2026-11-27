@@ -1,4 +1,4 @@
-import type { HybridObject } from 'react-native-nitro-modules';
+import { Android, type HybridObject } from 'react-native-nitro-modules';
 
 /**
  * Native test helpers for the example apps (Android only).
@@ -8,10 +8,13 @@ import type { HybridObject } from 'react-native-nitro-modules';
  * to the window. Exceptions from re-attaching are reported back to JS instead
  * of crashing the app, so reproducer pages can display the result.
  */
-export interface DebugUtils
-  extends HybridObject<{
-    android: 'kotlin';
-  }> {
+@Android({
+  language: 'kotlin',
+  implementation: { className: 'HybridDebugUtils' },
+})
+export declare class DebugUtils extends HybridObject {
+  constructor();
+
   /**
    * Finds the first view whose class name is `viewClassName` in the current
    * activity's hierarchy and keeps a strong reference to it.
@@ -28,3 +31,5 @@ export interface DebugUtils
   /** Detaches the captured view (if any) and drops the reference. */
   releaseCapturedView(): Promise<void>;
 }
+
+export * from '#nitro/DebugUtils';

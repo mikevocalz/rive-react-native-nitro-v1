@@ -16,6 +16,10 @@ import com.margelo.nitro.core.Promise
 @Keep
 @DoNotStrip
 class HybridDebugUtils : HybridDebugUtilsSpec() {
+  companion object : HybridDebugUtilsSpec.Companion {
+    override fun constructor(): HybridDebugUtils = HybridDebugUtils()
+  }
+
   private var captured: View? = null
 
   private fun findView(view: View, className: String): View? {

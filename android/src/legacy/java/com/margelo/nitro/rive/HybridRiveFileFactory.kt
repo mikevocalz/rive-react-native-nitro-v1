@@ -20,6 +20,10 @@ data class FileAndCache(
 @Keep
 @DoNotStrip
 class HybridRiveFileFactory : HybridRiveFileFactorySpec() {
+  companion object : HybridRiveFileFactorySpec.Companion {
+    override fun constructor(): HybridRiveFileFactory = HybridRiveFileFactory()
+  }
+
   override val backend: String = "legacy"
 
   private fun buildRiveFile(

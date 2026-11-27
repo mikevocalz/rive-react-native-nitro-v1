@@ -10,6 +10,10 @@ import com.margelo.nitro.core.Promise
 @Keep
 @DoNotStrip
 class HybridRiveImageFactory : HybridRiveImageFactorySpec() {
+  companion object : HybridRiveImageFactorySpec.Companion {
+    override fun constructor(): HybridRiveImageFactory = HybridRiveImageFactory()
+  }
+
   private fun loadFromDataSource(source: DataSource): Promise<HybridRiveImageSpec> = Promise.async {
     val imageData = source.createLoader().load(source)
     val renderImage = RiveRenderImage.fromEncoded(imageData)

@@ -6,6 +6,7 @@ import app.rive.ViewModelInstance
 import app.rive.ViewModelInstanceSource
 import app.rive.core.CommandQueue
 import com.facebook.proguard.annotations.DoNotStrip
+import com.margelo.nitro.core.Callback
 import com.margelo.nitro.core.Promise
 import kotlinx.coroutines.runBlocking
 import com.rive.RiveReactNativeView
@@ -166,8 +167,8 @@ class HybridViewModelListProperty(
     }
   }
 
-  override fun addListener(onChanged: () -> Unit): () -> Unit {
+  override fun addListener(onChanged: Callback<() -> Unit>): Callback<() -> Unit> {
     // List change listeners not supported in experimental API
-    return {}
+    return {}.toListenerRemover()
   }
 }

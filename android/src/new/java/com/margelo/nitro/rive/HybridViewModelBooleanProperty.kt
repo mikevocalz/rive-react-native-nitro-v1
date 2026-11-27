@@ -2,7 +2,9 @@ package com.margelo.nitro.rive
 
 import androidx.annotation.Keep
 import com.facebook.proguard.annotations.DoNotStrip
+import com.margelo.nitro.core.Callback
 import com.margelo.nitro.core.Promise
+import com.margelo.nitro.core.invoke
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import com.rive.RiveReactNativeView
@@ -48,9 +50,9 @@ class HybridViewModelBooleanProperty(
     return Promise.async { instance.getBooleanFlow(path).first() }
   }
 
-  override fun addListener(onChanged: (value: Boolean) -> Unit): () -> Unit {
-    val remover = addListenerInternal(onChanged)
+  override fun addListener(onChanged: Callback<(value: Boolean) -> Unit>): Callback<() -> Unit> {
+    val remover = addListenerInternal { onChanged(it) }
     ensureValueListenerJob(instance.getBooleanFlow(path))
-    return remover
+    return remover.toListenerRemover()
   }
 }

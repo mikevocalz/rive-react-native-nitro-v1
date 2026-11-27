@@ -79,7 +79,9 @@ object RiveErrorLogger : app.rive.RiveLog.Logger {
 class HybridRiveFileFactory : HybridRiveFileFactorySpec() {
   override val backend: String = "experimental"
 
-  companion object {
+  companion object : HybridRiveFileFactorySpec.Companion {
+    override fun constructor(): HybridRiveFileFactory = HybridRiveFileFactory()
+
     private const val TAG = "HybridRiveFileFactory"
 
     @Volatile

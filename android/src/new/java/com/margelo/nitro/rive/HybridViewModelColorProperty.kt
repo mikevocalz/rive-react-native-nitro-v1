@@ -2,7 +2,9 @@ package com.margelo.nitro.rive
 
 import androidx.annotation.Keep
 import com.facebook.proguard.annotations.DoNotStrip
+import com.margelo.nitro.core.Callback
 import com.margelo.nitro.core.Promise
+import com.margelo.nitro.core.invoke
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import com.rive.RiveReactNativeView
@@ -48,9 +50,9 @@ class HybridViewModelColorProperty(
     return Promise.async { instance.getColorFlow(path).first().toDouble() }
   }
 
-  override fun addListener(onChanged: (value: Double) -> Unit): () -> Unit {
+  override fun addListener(onChanged: Callback<(value: Double) -> Unit>): Callback<() -> Unit> {
     val remover = addListenerInternal { intValue: Int -> onChanged(intValue.toDouble()) }
     ensureValueListenerJob(instance.getColorFlow(path))
-    return remover
+    return remover.toListenerRemover()
   }
 }

@@ -2,6 +2,8 @@ package com.margelo.nitro.rive
 
 import androidx.annotation.Keep
 import com.facebook.proguard.annotations.DoNotStrip
+import com.margelo.nitro.core.Callback
+import com.margelo.nitro.core.invoke
 import com.rive.RiveReactNativeView
 
 @Keep
@@ -18,10 +20,10 @@ class HybridViewModelTriggerProperty(
     RiveReactNativeView.onViewModelChanged()
   }
 
-  override fun addListener(onChanged: () -> Unit): () -> Unit {
+  override fun addListener(onChanged: Callback<() -> Unit>): Callback<() -> Unit> {
     val remover = addListenerInternal { _ -> onChanged() }
     // drop=0: getTriggerFlow (replay=0) emits nothing on subscription, unlike number/boolean flows.
     ensureValueListenerJob(instance.getTriggerFlow(path), 0)
-    return remover
+    return remover.toListenerRemover()
   }
 }

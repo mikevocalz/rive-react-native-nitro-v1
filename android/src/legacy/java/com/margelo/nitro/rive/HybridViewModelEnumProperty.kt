@@ -3,7 +3,9 @@ package com.margelo.nitro.rive
 import androidx.annotation.Keep
 import app.rive.runtime.kotlin.core.ViewModelEnumProperty
 import com.facebook.proguard.annotations.DoNotStrip
+import com.margelo.nitro.core.Callback
 import com.margelo.nitro.core.Promise
+import com.margelo.nitro.core.invoke
 
 @Keep
 @DoNotStrip
@@ -36,9 +38,9 @@ class HybridViewModelEnumProperty(private val viewModelEnum: ViewModelEnumProper
     return Promise.async { set(value) }
   }
 
-  override fun addListener(onChanged: (value: String) -> Unit): () -> Unit {
-    val remover = addListenerInternal(onChanged)
+  override fun addListener(onChanged: Callback<(value: String) -> Unit>): Callback<() -> Unit> {
+    val remover = addListenerInternal { onChanged(it) }
     ensureValueListenerJob(viewModelEnum.valueFlow)
-    return remover
+    return remover.toListenerRemover()
   }
 }

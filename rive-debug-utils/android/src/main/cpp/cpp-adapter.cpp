@@ -1,6 +1,7 @@
+#include <RiveDebugUtils/private/RiveDebugUtilsOnLoad.hpp>
+#include <fbjni/fbjni.h>
 #include <jni.h>
-#include "RiveDebugUtilsOnLoad.hpp"
 
 JNIEXPORT jint JNICALL JNI_OnLoad(JavaVM* vm, void*) {
-  return margelo::nitro::rivedebugutils::initialize(vm);
+  return facebook::jni::initialize(vm, []() { margelo::nitro::rivedebugutils::registerAllNatives(); });
 }

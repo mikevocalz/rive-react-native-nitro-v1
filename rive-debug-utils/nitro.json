@@ -1,17 +1,13 @@
 {
   "$schema": "https://nitro.margelo.com/nitro.schema.json",
+  "environment": "react-native",
   "cxxNamespace": ["rivedebugutils"],
-  "ios": {
-    "iosModuleName": "RiveDebugUtils"
+  "apple": {
+    "moduleName": "RiveDebugUtils"
   },
   "android": {
-    "androidNamespace": ["rivedebugutils"],
-    "androidCxxLibName": "RiveDebugUtils"
-  },
-  "autolinking": {
-    "DebugUtils": {
-      "kotlin": "HybridDebugUtils"
-    }
+    "namespace": ["rivedebugutils"],
+    "cxxLibName": "RiveDebugUtils"
   },
   "ignorePaths": ["node_modules"]
 }

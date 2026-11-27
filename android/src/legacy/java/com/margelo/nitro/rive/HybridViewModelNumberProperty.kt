@@ -3,7 +3,9 @@ package com.margelo.nitro.rive
 import androidx.annotation.Keep
 import app.rive.runtime.kotlin.core.ViewModelNumberProperty
 import com.facebook.proguard.annotations.DoNotStrip
+import com.margelo.nitro.core.Callback
 import com.margelo.nitro.core.Promise
+import com.margelo.nitro.core.invoke
 import kotlinx.coroutines.flow.map
 
 @Keep
@@ -37,9 +39,9 @@ class HybridViewModelNumberProperty(private val viewModelNumber: ViewModelNumber
     return Promise.async { set(value) }
   }
 
-  override fun addListener(onChanged: (value: Double) -> Unit): () -> Unit {
-    val remover = addListenerInternal(onChanged)
+  override fun addListener(onChanged: Callback<(value: Double) -> Unit>): Callback<() -> Unit> {
+    val remover = addListenerInternal { onChanged(it) }
     ensureValueListenerJob(viewModelNumber.valueFlow.map { it.toDouble() })
-    return remover
+    return remover.toListenerRemover()
   }
 }

@@ -75,6 +75,7 @@ expo-example/ios
 expo-example/android
 expo57-example/ios
 expo57-example/android
+expo58-example/android
 
 # Turborepo
 .turbo/

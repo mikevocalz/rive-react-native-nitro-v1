@@ -1,8 +1,16 @@
+import 'react-native-nitro-modules';
 import { Platform } from 'react-native';
-import { NitroModules } from 'react-native-nitro-modules';
 import type { DebugUtils } from './specs/DebugUtils.nitro';
 
 export type { DebugUtils };
+
+// Load the runtime class from the nitrogen-generated module, not from the
+// spec: the spec is a decorated `declare class` that Metro's Babel transform
+// should never have to parse. The getter resolves the native class lazily, so
+// requiring this module on iOS is harmless.
+const nitro = require('#nitro/DebugUtils') as {
+  DebugUtils: typeof DebugUtils;
+};
 
 let cached: DebugUtils | null | undefined;
 
@@ -17,7 +25,7 @@ export function getDebugUtils(): DebugUtils | null {
     return cached;
   }
   try {
-    cached = NitroModules.createHybridObject<DebugUtils>('DebugUtils');
+    cached = new nitro.DebugUtils();
   } catch {
     cached = null;
   }

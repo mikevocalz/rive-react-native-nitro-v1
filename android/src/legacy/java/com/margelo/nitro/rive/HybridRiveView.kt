@@ -3,7 +3,9 @@ package com.margelo.nitro.rive
 import androidx.annotation.Keep
 import com.facebook.proguard.annotations.DoNotStrip
 import com.facebook.react.uimanager.ThemedReactContext
+import com.margelo.nitro.core.Callback
 import com.margelo.nitro.core.Promise
+import com.margelo.nitro.core.invoke
 import com.rive.BindData
 import com.rive.RiveReactNativeView
 import com.rive.ViewConfiguration
@@ -47,7 +49,7 @@ object DefaultConfiguration {
 @Keep
 @DoNotStrip
 class HybridRiveView(val context: ThemedReactContext) : HybridRiveViewSpec() {
-  companion object {
+  companion object : HybridRiveViewSpec.Companion {
     private const val TAG = "HybridRiveView"
   }
 
@@ -107,7 +109,7 @@ class HybridRiveView(val context: ThemedReactContext) : HybridRiveViewSpec() {
         dataBindingChanged = true
       }
     }
-  override var onError: (error: RiveError) -> Unit = {}
+  override var onError: Callback<(error: RiveError) -> Unit> = Callback.Arity1 { _: RiveError -> }
   //endregion
 
   //region View Methods
@@ -140,8 +142,8 @@ class HybridRiveView(val context: ThemedReactContext) : HybridRiveViewSpec() {
 
   override fun playIfNeeded() = view.playIfNeeded()
 
-  override fun onEventListener(onEvent: (event: UnifiedRiveEvent) -> Unit) =
-    executeOnUiThread { view.addEventListener(onEvent) }
+  override fun onEventListener(onEvent: Callback<(event: UnifiedRiveEvent) -> Unit>) =
+    executeOnUiThread { view.addEventListener { event -> onEvent(event) } }
 
   override fun removeEventListeners() = executeOnUiThread { view.removeEventListeners() }
 

@@ -9,9 +9,9 @@ buildscript {
   }
 
   dependencies {
-    classpath "com.android.tools.build:gradle:8.7.2"
+    classpath "com.android.tools.build:gradle:9.2.1"
     // noinspection DifferentKotlinGradleVersion
-    classpath "org.jetbrains.kotlin:kotlin-gradle-plugin:${getExtOrDefault('kotlinVersion', '2.0.21')}"
+    classpath "org.jetbrains.kotlin:kotlin-gradle-plugin:${getExtOrDefault('kotlinVersion', '2.2.0')}"
   }
 }
 
@@ -21,17 +21,19 @@ def reactNativeArchitectures() {
 }
 
 apply plugin: "com.android.library"
-apply plugin: "kotlin-android"
+apply plugin: "org.jetbrains.kotlin.android"
 apply from: '../nitrogen/generated/android/RiveDebugUtils+autolinking.gradle'
+apply from: "./fix-prefab.gradle"
 
 android {
   namespace "com.margelo.nitro.rivedebugutils"
 
-  compileSdkVersion getExtOrDefault("compileSdkVersion", 35)
+  ndkVersion getExtOrDefault("ndkVersion", "27.1.12297006")
+  compileSdkVersion getExtOrDefault("compileSdkVersion", 36)
 
   defaultConfig {
     minSdkVersion getExtOrDefault("minSdkVersion", 24)
-    targetSdkVersion getExtOrDefault("targetSdkVersion", 35)
+    targetSdkVersion getExtOrDefault("targetSdkVersion", 36)
 
     externalNativeBuild {
       cmake {
@@ -52,6 +54,7 @@ android {
     excludes = ["META-INF",
                 "META-INF/**",
                 "**/libc++_shared.so",
+                "**/libNitroModules.so",
                 "**/libfbjni.so",
                 "**/libjsi.so",
                 "**/libreactnative.so",

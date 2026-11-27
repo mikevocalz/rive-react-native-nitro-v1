@@ -3,7 +3,9 @@ package com.margelo.nitro.rive
 import androidx.annotation.Keep
 import app.rive.runtime.kotlin.core.ViewModelImageProperty
 import com.facebook.proguard.annotations.DoNotStrip
+import com.margelo.nitro.core.Callback
 import com.margelo.nitro.core.Promise
+import com.margelo.nitro.core.invoke
 import kotlinx.coroutines.flow.map
 
 @Keep
@@ -34,9 +36,9 @@ class HybridViewModelImageProperty(private val viewModelImage: ViewModelImagePro
     return Promise.resolved(Unit)
   }
 
-  override fun addListener(onChanged: () -> Unit): () -> Unit {
+  override fun addListener(onChanged: Callback<() -> Unit>): Callback<() -> Unit> {
     val remover = addListenerInternal { _ -> onChanged() }
     ensureValueListenerJob(viewModelImage.valueFlow.map { })
-    return remover
+    return remover.toListenerRemover()
   }
 }

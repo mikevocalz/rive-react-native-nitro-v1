@@ -9,7 +9,7 @@ buildscript {
   }
 
   dependencies {
-    classpath "com.android.tools.build:gradle:8.7.2"
+    classpath "com.android.tools.build:gradle:9.2.1"
     // noinspection DifferentKotlinGradleVersion
     classpath "org.jetbrains.kotlin:kotlin-gradle-plugin:${getExtOrDefault('kotlinVersion')}"
   }
@@ -20,9 +20,14 @@ def reactNativeArchitectures() {
   return value ? value.split(",") : ["armeabi-v7a", "x86", "x86_64", "arm64-v8a"]
 }
 
+if (rootProject.findProperty("newArchEnabled")?.toString() == "false") {
+  throw new GradleException("@rive-app/react-native (Nitro V1) requires the React Native New Architecture. Set newArchEnabled=true in gradle.properties.")
+}
+
 apply plugin: "com.android.library"
-apply plugin: "kotlin-android"
+apply plugin: "org.jetbrains.kotlin.android"
 apply from: '../nitrogen/generated/android/rive+autolinking.gradle'
+apply from: "./fix-prefab.gradle"
 apply plugin: "com.facebook.react"
 
 react {
@@ -38,6 +43,7 @@ def getExtOrIntegerDefault(name) {
 android {
   namespace "com.rive"
 
+  ndkVersion getExtOrDefault("ndkVersion")
   compileSdkVersion getExtOrIntegerDefault("compileSdkVersion")
 
   def skipSetup = project.hasProperty('Rive_RiveRuntimeAndroidSkipSetup') ?
@@ -83,6 +89,7 @@ android {
     excludes = ["META-INF",
                 "META-INF/**",
                 "**/libc++_shared.so",
+                "**/libNitroModules.so",
                 "**/libfbjni.so",
                 "**/libjsi.so",
                 "**/libfolly_json.so",
@@ -122,6 +129,15 @@ android {
 
   sourceSets {
     main {
+      // This package has no `codegenConfig`, so the React Native Gradle plugin
+      // generates React's own core view-manager delegates and module specs into
+      // this module. react-android already ships those classes; compiling a
+      // second copy makes the app's dex merge fail with
+      // "Type ... is defined multiple times".
+      java {
+        exclude 'com/facebook/react/viewmanagers/**'
+        exclude 'com/facebook/fbreact/specs/**'
+      }
       java.srcDirs += ["generated/java",
                        "generated/jni"]
       if (useLegacy) {

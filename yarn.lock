@@ -12995,9 +12995,17 @@ __metadata:
 "rive-debug-utils@workspace:*, rive-debug-utils@workspace:rive-debug-utils":
   version: 0.0.0-use.local
   resolution: "rive-debug-utils@workspace:rive-debug-utils"
+  dependencies:
+    nitro-core: 1.0.0-alpha.nightly.138.g43e09c161101
+    nitrogen: 1.0.0-alpha.nightly.138.g43e09c161101
+    react-native-nitro-modules: 1.0.0-alpha.nightly.138.g43e09c161101
   peerDependencies:
-    react-native: "*"
+    nitro-core: "*"
+    react-native: ">=0.88.0"
     react-native-nitro-modules: "*"
+  peerDependenciesMeta:
+    nitro-core:
+      optional: true
   languageName: unknown
   linkType: soft
 

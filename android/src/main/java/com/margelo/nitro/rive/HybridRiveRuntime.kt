@@ -11,6 +11,10 @@ import kotlinx.coroutines.withContext
 @Keep
 @DoNotStrip
 class HybridRiveRuntime : HybridRiveRuntimeSpec() {
+    companion object : HybridRiveRuntimeSpec.Companion {
+      override fun constructor(): HybridRiveRuntime = HybridRiveRuntime()
+    }
+
     override fun initialize(): Promise<Unit> {
         return Promise.async {
             withContext(Dispatchers.Main) {

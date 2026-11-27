@@ -16,7 +16,9 @@ import kotlinx.coroutines.withContext
 @Keep
 @DoNotStrip
 class HybridRiveFontConfig : HybridRiveFontConfigSpec() {
-  companion object {
+  companion object : HybridRiveFontConfigSpec.Companion {
+    override fun constructor(): HybridRiveFontConfig = HybridRiveFontConfig()
+
     private const val TAG = "RiveFonts"
     private const val DEFAULT_WEIGHT = 0
     private val fontsByWeight: MutableMap<Int, List<HybridFallbackFontSpec>> =
