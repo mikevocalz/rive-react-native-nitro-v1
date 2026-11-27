@@ -1,0 +1,120 @@
+{
+  "name": "@rive-app/react-native",
+  "version": "0.5.20-nitro-v1.0",
+  "description": "React Native runtime for Rive. Rive is an agent-native 2D and 3D engine for games, apps, and interactive UI. Nitro Modules V1 port.",
+  "main": "./lib/index.js",
+  "types": "./lib/index.d.ts",
+  "exports": {
+    ".": {
+      "source": "./src/index.tsx",
+      "types": "./lib/index.d.ts",
+      "default": "./lib/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "cli",
+    "src",
+    "lib",
+    "android/build.gradle",
+    "android/gradle.properties",
+    "android/fix-prefab.gradle",
+    "android/CMakeLists.txt",
+    "android/src",
+    "apple/**/*.h",
+    "apple/**/*.m",
+    "apple/**/*.mm",
+    "apple/**/*.swift",
+    "nitrogen",
+    "nitro.json",
+    "*.podspec",
+    "Package.swift",
+    "react-native.config.js",
+    "NOTICE",
+    "!**/__tests__",
+    "!**/__fixtures__",
+    "!**/__mocks__",
+    "!**/.*"
+  ],
+  "keywords": [
+    "react-native",
+    "ios",
+    "android",
+    "rive",
+    "animation",
+    "interactive",
+    "ui",
+    "game-engine",
+    "graphics"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mikevocalz/rive-react-native-nitro-v1.git"
+  },
+  "author": "Rive <support@rive.app> (https://rive.app)",
+  "license": "MIT",
+  "bugs": {
+    "url": "https://github.com/mikevocalz/rive-react-native-nitro-v1/issues"
+  },
+  "homepage": "https://github.com/mikevocalz/rive-react-native-nitro-v1#readme",
+  "runtimeVersions": {
+    "ios": "6.31.0",
+    "android": "11.16.3"
+  },
+  "peerDependencies": {
+    "@rive-app/canvas": "^2.39.0",
+    "nitro-core": "*",
+    "react": "*",
+    "react-native": ">=0.88.0",
+    "react-native-nitro-modules": "*"
+  },
+  "tsd": {
+    "typings": "src/index.tsx",
+    "directory": "src/__tests__",
+    "compilerOptions": {
+      "paths": {
+        "@rive-app/react-native": [
+          "./src/index"
+        ]
+      },
+      "moduleResolution": "bundler",
+      "jsx": "react-jsx",
+      "lib": [
+        "ESNext"
+      ],
+      "strict": true,
+      "allowArbitraryExtensions": true
+    }
+  },
+  "bin": {
+    "rive-gen-types": "cli/rive-gen-types.js"
+  },
+  "peerDependenciesMeta": {
+    "@rive-app/canvas": {
+      "optional": true
+    },
+    "nitro-core": {
+      "optional": true
+    },
+    "react-native-nitro-modules": {
+      "optional": true
+    }
+  },
+  "module": "./lib/index.js",
+  "react-native": "./lib/index.js",
+  "source": "./src/index.tsx",
+  "imports": {
+    "#nitro/*": "./nitrogen/generated/shared/javascript/*.cjs"
+  },
+  "swiftpmConfig": {
+    "name": "RNRive",
+    "dependencies": [
+      "react-native-nitro-modules"
+    ]
+  },
+  "gitHead": "065a432aa1c3dc731c1394f9ba2e5cbdcd776fb9",
+  "riveNitroV1": {
+    "sourceCommit": "065a432aa1c3dc731c1394f9ba2e5cbdcd776fb9",
+    "upstream": "rive-app/rive-nitro-react-native@0.5.20 (162a547ddce067ea02fbaf9d0a7bcaf3d1bb6829)"
+  }
+}

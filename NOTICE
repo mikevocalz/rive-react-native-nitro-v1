@@ -1,0 +1,27 @@
+rive-react-native-nitro-v1
+https://github.com/mikevocalz/rive-react-native-nitro-v1
+
+This package is a modified copy of @rive-app/react-native 0.5.20 from
+https://github.com/rive-app/rive-nitro-react-native, commit
+162a547ddce067ea02fbaf9d0a7bcaf3d1bb6829 (tag v0.5.20).
+
+Copyright (c) 2025 Rive. Licensed under the MIT License; the full text is in
+LICENSE. That license covers the original code and the modifications.
+
+Modifications, starting 2026-11-27, port the library from Nitro Modules 0.37
+to Nitro Modules 1.0 (react-native-nitro-modules, nitro-core and nitrogen
+1.0.0-alpha.nightly.138.g43e09c161101):
+
+- HybridObject specs rewritten as decorated `declare class` specs, with
+  regenerated nitrogen output
+- iOS sources moved from ios/ to apple/ and built through SwiftPM
+  (Package.swift), the podspec reduced to metadata
+- Swift and Kotlin implementations updated to the Nitro 1.0 Promise, Callback
+  and HybridView APIs
+- Android CMake, Gradle and JNI entry point updated to the Nitro 1.0 layout
+- JS built with tsc instead of react-native-builder-bob; peer dependency on
+  react-native raised to >=0.88
+
+This is not an official Rive release. Rive, the Rive logo and the
+rive-ios/rive-android runtimes belong to Rive and are fetched at build time
+under their own licenses; this package does not bundle them.

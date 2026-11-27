@@ -1,0 +1,13 @@
+{
+  "$schema": "https://nitro.margelo.com/nitro.schema.json",
+  "environment": "react-native",
+  "cxxNamespace": ["rive"],
+  "apple": {
+    "moduleName": "RNRive"
+  },
+  "android": {
+    "namespace": ["rive"],
+    "cxxLibName": "rive"
+  },
+  "ignorePaths": ["**/node_modules", "rive-debug-utils", "example", "expo58-example", "lib"]
+}

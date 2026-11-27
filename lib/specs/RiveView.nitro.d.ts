@@ -1,0 +1,184 @@
+import { type HybridView } from 'react-native-nitro-modules';
+import type { RiveFile } from './RiveFile.nitro';
+import { Fit } from '../core/Fit';
+import { Semantics } from '../core/Semantics';
+import type { ViewModelInstance } from './ViewModel.nitro';
+import type { Alignment } from '../core/Alignment';
+import type { UnifiedRiveEvent, RiveEvent } from '../core/Events';
+import type { RiveError } from '../core/Errors';
+export declare enum DataBindMode {
+    Auto = 0,
+    None = 1
+}
+export interface DataBindByName {
+    byName: string;
+}
+/**
+ * A frame rate range for the render loop, mirroring CAFrameRateRange.
+ * The system picks a rate between minimum and maximum, ideally preferred.
+ */
+export interface FrameRateRange {
+    minimum: number;
+    maximum: number;
+    preferred?: number;
+}
+/**
+ * The native Rive view. Properties are React props, methods are reachable
+ * through `hybridRef`.
+ */
+export declare class RiveView extends HybridView {
+    /** Name of the artboard to display from the Rive file */
+    artboardName?: string;
+    /** Name of the state machine to play */
+    stateMachineName?: string;
+    /** Whether to automatically start playing the state machine */
+    autoPlay?: boolean;
+    /** The Rive file to be displayed */
+    file: RiveFile;
+    /** How the Rive graphic should be aligned within its container */
+    alignment?: Alignment;
+    /** How the Rive graphic should fit within its container */
+    fit?: Fit;
+    /** The scale factor to apply to the Rive graphic when using Fit.Layout */
+    layoutScaleFactor?: number;
+    /**
+     * Preferred frame rate for the render loop. A number caps rendering at that
+     * many frames per second; a FrameRateRange maps to CAFrameRateRange on iOS,
+     * while Android applies it best-effort as a cap at preferred ?? maximum.
+     * Useful to reduce the CPU/battery cost of long-running looping animations
+     * that don't need the display's full refresh rate (e.g. loaders on 120Hz
+     * screens). Capping limits frame production, not animation time — playback
+     * still advances by the real elapsed time between frames.
+     *
+     * Only supported on the new (default) runtimes; the legacy
+     * backends ignore it. Undefined = render at the display refresh rate.
+     *
+     * @see https://rive.app/docs/runtimes/apple/apple#frame-rate
+     */
+    frameRate?: number | FrameRateRange;
+    /**
+     * Suspends continuous playback while true. Clearing `paused` resumes playback
+     * if the view would otherwise be playing. View model listeners and triggers
+     * on the view don't fire while paused. Ignored by legacy backends.
+     */
+    paused?: boolean;
+    /**
+     * Exposes accessibility semantics authored in the Rive editor to the
+     * platform screen reader (VoiceOver). Defaults to Semantics.Off.
+     *
+     * Only supported on the new (default) iOS runtime so far; ignored
+     * elsewhere. Android support is pending the upstream rive-android runtime.
+     *
+     * @see https://rive.app/docs/runtimes/apple/semantics
+     */
+    semantics?: Semantics;
+    /** The view model instance to bind, to the state machine. Defaults to DataBindMode.Auto */
+    dataBind?: ViewModelInstance | DataBindMode | DataBindByName;
+    /** Callback function that is called when an error occurs */
+    onError: (error: RiveError) => void;
+    /**
+     * Waits for the Rive view to be ready
+     * @returns A boolean promise that resolves when the Rive view is ready
+     */
+    awaitViewReady(): Promise<boolean>;
+    /** Binds the view model instance to the Rive view */
+    bindViewModelInstance(viewModelInstance: ViewModelInstance): void;
+    /**
+     * Gets the currently bound view model instance from the Rive view
+     * @returns The bound ViewModelInstance, or null if none is bound
+     */
+    getViewModelInstance(): ViewModelInstance | undefined;
+    /** Starts playing the Rive graphic */
+    play(): Promise<void>;
+    /** Pauses the the Rive graphic */
+    pause(): Promise<void>;
+    /**
+     * Resets the Rive graphic to its initial state.
+     * @deprecated Not supported on the new runtime (logs an error and
+     * does nothing).
+     */
+    reset(): Promise<void>;
+    /** play if needed: low overhead function to make sure the rive graphics is playing. Use after property value update, to make sure graphics is updated */
+    playIfNeeded(): void;
+    /**
+     * Adds an event listener to the Rive view
+     * @deprecated No longer supported — throws. Use data binding instead:
+     * https://rive.app/docs/runtimes/data-binding
+     * @param onEvent - The function to call when an event is triggered
+     */
+    onEventListener(onEvent: (event: UnifiedRiveEvent) => void): void;
+    /**
+     * Removes all event listeners from the Rive view
+     * @deprecated No longer supported — throws. Use data binding instead:
+     * https://rive.app/docs/runtimes/data-binding
+     */
+    removeEventListeners(): void;
+    /**
+     * Sets a number state machine input on the Rive view
+     * @deprecated No longer supported — throws. Use data binding instead:
+     * https://rive.app/docs/runtimes/data-binding
+     * @param name - The name of the state machine input
+     * @param value - The value to set the state machine input to
+     * @param path - The optional path to the state machine input on a nested artboard
+     */
+    setNumberInputValue(name: string, value: number, path?: string): void;
+    /**
+     * Gets a number state machine input from the Rive view
+     * @deprecated No longer supported — throws. Use data binding instead:
+     * https://rive.app/docs/runtimes/data-binding
+     * @param name - The name of the state machine input
+     * @param path - The optional path to the state machine input on a nested artboard
+     * @returns The value of the state machine input
+     */
+    getNumberInputValue(name: string, path?: string): number;
+    /**
+     * Sets a boolean state machine input on the Rive view
+     * @deprecated No longer supported — throws. Use data binding instead:
+     * https://rive.app/docs/runtimes/data-binding
+     * @param name - The name of the state machine input
+     * @param value - The value to set the state machine input to
+     * @param path - The optional path to the state machine input on a nested artboard
+     */
+    setBooleanInputValue(name: string, value: boolean, path?: string): void;
+    /**
+     * Gets a boolean state machine input from the Rive view
+     * @deprecated No longer supported — throws. Use data binding instead:
+     * https://rive.app/docs/runtimes/data-binding
+     * @param name - The name of the state machine input
+     * @param path - The optional path to the state machine input on a nested artboard
+     * @returns The value of the state machine input
+     */
+    getBooleanInputValue(name: string, path?: string): boolean;
+    /**
+     * Triggers a trigger state machine input on the Rive view
+     * @deprecated No longer supported — throws. Use data binding instead:
+     * https://rive.app/docs/runtimes/data-binding
+     * @param name - The name of the state machine input
+     * @param path - The optional path to the state machine input on a nested artboard
+     */
+    triggerInput(name: string, path?: string): void;
+    /**
+     * Sets the text run value on the Rive view
+     * @deprecated No longer supported — throws. Use data binding instead:
+     * https://rive.app/docs/runtimes/data-binding
+     * @param name - The name of the text run
+     * @param value - The text to set the text run value to
+     * @param path - The optional path to the text run on a nested artboard
+     */
+    setTextRunValue(name: string, value: string, path?: string): void;
+    /**
+     * Gets the text run value from the Rive view
+     * @deprecated No longer supported — throws. Use data binding instead:
+     * https://rive.app/docs/runtimes/data-binding
+     * @param name - The name of the text run
+     * @param path - The optional path to the text run on a nested artboard
+     * @returns The text run value
+     */
+    getTextRunValue(name: string, path?: string): string;
+}
+export * from '#nitro/RiveView';
+/** The methods of the native {@link RiveView}, available through `hybridRef`. */
+export type RiveViewMethods = Pick<RiveView, 'awaitViewReady' | 'bindViewModelInstance' | 'getViewModelInstance' | 'play' | 'pause' | 'reset' | 'playIfNeeded' | 'onEventListener' | 'removeEventListeners' | 'setNumberInputValue' | 'getNumberInputValue' | 'setBooleanInputValue' | 'getBooleanInputValue' | 'triggerInput' | 'setTextRunValue' | 'getTextRunValue'>;
+export type RiveViewTSMethods = Exclude<RiveViewMethods, 'onEventListener'> & {
+    onEventListener(onEvent: (event: RiveEvent) => void): void;
+};
