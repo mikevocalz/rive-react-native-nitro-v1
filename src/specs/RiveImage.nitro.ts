@@ -1,4 +1,4 @@
-import type { HybridObject } from 'react-native-nitro-modules';
+import { Android, Apple, type HybridObject } from 'react-native-nitro-modules';
 
 /**
  * A Rive-compatible image that can be used for:
@@ -7,11 +7,9 @@ import type { HybridObject } from 'react-native-nitro-modules';
  *
  * The image stores the raw encoded bytes and is decoded when assigned to an asset.
  */
-export interface RiveImage
-  extends HybridObject<{
-    ios: 'swift';
-    android: 'kotlin';
-  }> {
+@Apple({ language: 'swift', allowMultipleImplementations: true })
+@Android({ language: 'kotlin', allowMultipleImplementations: true })
+export declare class RiveImage extends HybridObject {
   /** The size of the image data in bytes */
   readonly byteSize: number;
 }
@@ -20,11 +18,10 @@ export interface RiveImage
  * Factory for creating RiveImage instances from various sources.
  * Exposed as `RiveImages` in the public API.
  */
-export interface RiveImageFactory
-  extends HybridObject<{
-    ios: 'swift';
-    android: 'kotlin';
-  }> {
+@Apple({ language: 'swift', implementation: { className: 'HybridRiveImageFactory' } })
+@Android({ language: 'kotlin', implementation: { className: 'HybridRiveImageFactory' } })
+export declare class RiveImageFactory extends HybridObject {
+  constructor();
   /**
    * Load an image from a URL (http/https/file://)
    * @param url The URL to load the image from
@@ -46,3 +43,6 @@ export interface RiveImageFactory
    */
   loadFromBytesAsync(bytes: ArrayBuffer): Promise<RiveImage>;
 }
+
+export * from '#nitro/RiveImage';
+export * from '#nitro/RiveImageFactory';

@@ -1,8 +1,4 @@
-import type {
-  HybridView,
-  HybridViewProps,
-  HybridViewMethods,
-} from 'react-native-nitro-modules';
+import { Android, Apple, type HybridView } from 'react-native-nitro-modules';
 import type { RiveFile } from './RiveFile.nitro';
 import { Fit } from '../core/Fit';
 import { Semantics } from '../core/Semantics';
@@ -30,10 +26,15 @@ export interface FrameRateRange {
 }
 
 /**
- * Props interface for the RiveView component.
- * Extends HybridViewProps to include Rive-specific properties.
+ * The native Rive view. Properties are React props, methods are reachable
+ * through `hybridRef`.
  */
-export interface RiveViewProps extends HybridViewProps {
+@Apple({ language: 'swift', implementation: { className: 'HybridRiveView' } })
+@Android({
+  language: 'kotlin',
+  implementation: { className: 'HybridRiveView' },
+})
+export declare class RiveView extends HybridView {
   /** Name of the artboard to display from the Rive file */
   artboardName?: string;
   /** Name of the state machine to play */
@@ -83,13 +84,9 @@ export interface RiveViewProps extends HybridViewProps {
   dataBind?: ViewModelInstance | DataBindMode | DataBindByName;
   /** Callback function that is called when an error occurs */
   onError: (error: RiveError) => void;
-}
 
-/**
- * Methods interface for the RiveView component.
- * Extends HybridViewMethods to include Rive-specific methods.
- */
-export interface RiveViewMethods extends HybridViewMethods {
+  // Methods (call them through `hybridRef`)
+
   /**
    * Waits for the Rive view to be ready
    * @returns A boolean promise that resolves when the Rive view is ready
@@ -193,12 +190,29 @@ export interface RiveViewMethods extends HybridViewMethods {
   getTextRunValue(name: string, path?: string): string;
 }
 
+export * from '#nitro/RiveView';
+
+/** The methods of the native {@link RiveView}, available through `hybridRef`. */
+export type RiveViewMethods = Pick<
+  RiveView,
+  | 'awaitViewReady'
+  | 'bindViewModelInstance'
+  | 'getViewModelInstance'
+  | 'play'
+  | 'pause'
+  | 'reset'
+  | 'playIfNeeded'
+  | 'onEventListener'
+  | 'removeEventListeners'
+  | 'setNumberInputValue'
+  | 'getNumberInputValue'
+  | 'setBooleanInputValue'
+  | 'getBooleanInputValue'
+  | 'triggerInput'
+  | 'setTextRunValue'
+  | 'getTextRunValue'
+>;
+
 export type RiveViewTSMethods = Exclude<RiveViewMethods, 'onEventListener'> & {
   onEventListener(onEvent: (event: RiveEvent) => void): void;
 };
-
-/**
- * Type definition for the RiveView component.
- * Combines RiveViewProps and RiveViewMethods with the HybridView type.
- */
-export type RiveView = HybridView<RiveViewProps, RiveViewMethods>;

@@ -1,0 +1,251 @@
+{
+  "version": 2,
+  "classes": {
+    "BindableArtboard": {
+      "android": {
+        "allowMultipleImplementations": true,
+        "language": "kotlin"
+      },
+      "apple": {
+        "allowMultipleImplementations": true,
+        "language": "swift"
+      }
+    },
+    "FallbackFont": {
+      "android": {
+        "allowMultipleImplementations": true,
+        "language": "kotlin"
+      },
+      "apple": {
+        "allowMultipleImplementations": true,
+        "language": "swift"
+      }
+    },
+    "RiveFile": {
+      "android": {
+        "allowMultipleImplementations": true,
+        "language": "kotlin"
+      },
+      "apple": {
+        "allowMultipleImplementations": true,
+        "language": "swift"
+      }
+    },
+    "RiveFileFactory": {
+      "android": {
+        "implementation": {
+          "className": "HybridRiveFileFactory"
+        },
+        "language": "kotlin"
+      },
+      "apple": {
+        "implementation": {
+          "className": "HybridRiveFileFactory"
+        },
+        "language": "swift"
+      }
+    },
+    "RiveFontConfig": {
+      "android": {
+        "implementation": {
+          "className": "HybridRiveFontConfig"
+        },
+        "language": "kotlin"
+      },
+      "apple": {
+        "implementation": {
+          "className": "HybridRiveFontConfig"
+        },
+        "language": "swift"
+      }
+    },
+    "RiveImage": {
+      "android": {
+        "allowMultipleImplementations": true,
+        "language": "kotlin"
+      },
+      "apple": {
+        "allowMultipleImplementations": true,
+        "language": "swift"
+      }
+    },
+    "RiveImageFactory": {
+      "android": {
+        "implementation": {
+          "className": "HybridRiveImageFactory"
+        },
+        "language": "kotlin"
+      },
+      "apple": {
+        "implementation": {
+          "className": "HybridRiveImageFactory"
+        },
+        "language": "swift"
+      }
+    },
+    "RiveLogger": {
+      "android": {
+        "implementation": {
+          "className": "HybridRiveLogger"
+        },
+        "language": "kotlin"
+      },
+      "apple": {
+        "implementation": {
+          "className": "HybridRiveLogger"
+        },
+        "language": "swift"
+      }
+    },
+    "RiveRuntime": {
+      "android": {
+        "implementation": {
+          "className": "HybridRiveRuntime"
+        },
+        "language": "kotlin"
+      },
+      "apple": {
+        "implementation": {
+          "className": "HybridRiveRuntime"
+        },
+        "language": "swift"
+      }
+    },
+    "RiveView": {
+      "android": {
+        "implementation": {
+          "className": "HybridRiveView"
+        },
+        "language": "kotlin"
+      },
+      "apple": {
+        "implementation": {
+          "className": "HybridRiveView"
+        },
+        "language": "swift"
+      }
+    },
+    "ViewModel": {
+      "android": {
+        "allowMultipleImplementations": true,
+        "language": "kotlin"
+      },
+      "apple": {
+        "allowMultipleImplementations": true,
+        "language": "swift"
+      }
+    },
+    "ViewModelArtboardProperty": {
+      "android": {
+        "allowMultipleImplementations": true,
+        "language": "kotlin"
+      },
+      "apple": {
+        "allowMultipleImplementations": true,
+        "language": "swift"
+      }
+    },
+    "ViewModelBooleanProperty": {
+      "android": {
+        "allowMultipleImplementations": true,
+        "language": "kotlin"
+      },
+      "apple": {
+        "allowMultipleImplementations": true,
+        "language": "swift"
+      }
+    },
+    "ViewModelColorProperty": {
+      "android": {
+        "allowMultipleImplementations": true,
+        "language": "kotlin"
+      },
+      "apple": {
+        "allowMultipleImplementations": true,
+        "language": "swift"
+      }
+    },
+    "ViewModelEnumProperty": {
+      "android": {
+        "allowMultipleImplementations": true,
+        "language": "kotlin"
+      },
+      "apple": {
+        "allowMultipleImplementations": true,
+        "language": "swift"
+      }
+    },
+    "ViewModelImageProperty": {
+      "android": {
+        "allowMultipleImplementations": true,
+        "language": "kotlin"
+      },
+      "apple": {
+        "allowMultipleImplementations": true,
+        "language": "swift"
+      }
+    },
+    "ViewModelInstance": {
+      "android": {
+        "allowMultipleImplementations": true,
+        "language": "kotlin"
+      },
+      "apple": {
+        "allowMultipleImplementations": true,
+        "language": "swift"
+      }
+    },
+    "ViewModelListProperty": {
+      "android": {
+        "allowMultipleImplementations": true,
+        "language": "kotlin"
+      },
+      "apple": {
+        "allowMultipleImplementations": true,
+        "language": "swift"
+      }
+    },
+    "ViewModelNumberProperty": {
+      "android": {
+        "allowMultipleImplementations": true,
+        "language": "kotlin"
+      },
+      "apple": {
+        "allowMultipleImplementations": true,
+        "language": "swift"
+      }
+    },
+    "ViewModelProperty": {
+      "android": {
+        "allowInheritance": true,
+        "allowMultipleImplementations": true,
+        "language": "kotlin"
+      },
+      "apple": {
+        "allowInheritance": true,
+        "allowMultipleImplementations": true,
+        "language": "swift"
+      }
+    },
+    "ViewModelStringProperty": {
+      "android": {
+        "allowMultipleImplementations": true,
+        "language": "kotlin"
+      },
+      "apple": {
+        "allowMultipleImplementations": true,
+        "language": "swift"
+      }
+    },
+    "ViewModelTriggerProperty": {
+      "android": {
+        "allowMultipleImplementations": true,
+        "language": "kotlin"
+      },
+      "apple": {
+        "allowMultipleImplementations": true,
+        "language": "swift"
+      }
+    }
+  }
+}

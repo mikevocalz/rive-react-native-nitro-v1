@@ -1,8 +1,6 @@
-import { type HybridView } from 'react-native-nitro-modules';
+import 'react-native-nitro-modules';
 import {
   type RiveViewMethods,
-  type RiveViewTSMethods,
-  type RiveViewProps as NativeRiveViewProps,
   DataBindMode,
   type DataBindByName as DataBindByNameInterface,
 } from './specs/RiveView.nitro';
@@ -14,11 +12,13 @@ export class DataBindByName implements DataBindByNameInterface {
   }
 }
 
-export { NitroRiveView } from './core/NitroRiveViewComponent';
+export {
+  NitroRiveView,
+  type RiveViewRef,
+} from './core/NitroRiveViewComponent';
 
 export { RiveView, type RiveViewProps } from './core/RiveView';
 export type { RiveViewMethods };
-export type RiveViewRef = HybridView<NativeRiveViewProps, RiveViewTSMethods>;
 export type { FrameRateRange } from './specs/RiveView.nitro';
 export type {
   RiveFile,

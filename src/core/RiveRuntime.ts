@@ -1,11 +1,9 @@
-import { NitroModules } from 'react-native-nitro-modules';
-import type {
-  AndroidRenderBackend,
+import {
+  type AndroidRenderBackend,
   RiveRuntime as RiveRuntimeSpec,
 } from '../specs/RiveRuntime.nitro';
 
-const RiveRuntimeInternal =
-  NitroModules.createHybridObject<RiveRuntimeSpec>('RiveRuntime');
+const RiveRuntimeInternal = new RiveRuntimeSpec();
 
 export namespace RiveRuntime {
   export async function initialize(): Promise<void> {

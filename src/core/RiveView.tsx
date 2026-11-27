@@ -1,9 +1,8 @@
 import { useRef, type ComponentProps } from 'react';
-import { NitroRiveView } from './NitroRiveViewComponent';
+import { NitroRiveView, type RiveViewRef } from './NitroRiveViewComponent';
 import { RiveErrorType, type RiveError } from './Errors';
 import { callDispose } from './callDispose';
 import { useUnmountEffect } from '../hooks/useUnmountEffect';
-import type { RiveViewRef } from '../index';
 import type {
   RiveFileSource,
   RiveFileSchema,
@@ -22,9 +21,15 @@ export interface RiveViewProps<
   A extends SchemaOf<T>['artboards'] = SchemaOf<T>['defaultArtboard'],
 > extends Omit<
     NitroRiveViewProps,
-    'onError' | 'file' | 'artboardName' | 'stateMachineName'
+    'onError' | 'file' | 'artboardName' | 'stateMachineName' | 'hybridRef'
   > {
   onError?: (error: RiveError) => void;
+  /**
+   * Receives the native view, whose methods (`play()`, `pause()`, ...) can be
+   * called directly. Accepts a plain function, or the `{ f: fn }` wrapper
+   * Nitro 0.x required, so code written for 0.5.20 keeps working.
+   */
+  hybridRef?: HybridRefProp;
   file: TypedRiveFile<T>;
   /** Name of the artboard to display. When using a generated schema, only valid artboard names are accepted. */
   artboardName?: A;
@@ -33,6 +38,17 @@ export interface RiveViewProps<
    * Constrained to the selected artboard's state machines, or the default artboard's if none is specified.
    */
   stateMachineName?: SchemaOf<T>['stateMachines'][A];
+}
+
+type HybridRefCallback = (ref: RiveViewRef) => void;
+type HybridRefProp = HybridRefCallback | { f: HybridRefCallback };
+
+function resolveHybridRef(
+  hybridRef: HybridRefProp | undefined
+): HybridRefCallback | undefined {
+  if (hybridRef === undefined) return undefined;
+  if (typeof hybridRef === 'function') return hybridRef;
+  return hybridRef.f;
 }
 
 const defaultOnError = (error: RiveError) =>
@@ -92,16 +108,17 @@ export function RiveView<
       callDispose(viewRef.current);
     }
     viewRef.current = ref;
-    if (userHybridRef?.f) {
-      userHybridRef.f(ref);
+    const userCallback = resolveHybridRef(userHybridRef);
+    if (userCallback !== undefined) {
+      userCallback(ref);
     }
   };
 
   return (
     <NitroRiveView
       {...rest}
-      onError={{ f: wrappedOnError }}
-      hybridRef={{ f: setRef }}
+      onError={wrappedOnError}
+      hybridRef={setRef}
     />
   );
 }

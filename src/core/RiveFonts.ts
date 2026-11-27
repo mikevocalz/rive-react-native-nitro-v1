@@ -1,12 +1,10 @@
-import { NitroModules } from 'react-native-nitro-modules';
 import { Image } from 'react-native';
-import type {
+import {
   RiveFontConfig,
-  FallbackFont,
+  type FallbackFont,
 } from '../specs/RiveFontConfig.nitro';
 
-const RiveFontConfigInternal =
-  NitroModules.createHybridObject<RiveFontConfig>('RiveFontConfig');
+const RiveFontConfigInternal = new RiveFontConfig();
 
 /**
  * A font source that can be:

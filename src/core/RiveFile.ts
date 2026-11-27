@@ -1,5 +1,4 @@
-import { NitroModules } from 'react-native-nitro-modules';
-import type { RiveFileFactory as RiveFileFactoryInternal } from '../specs/RiveFile.nitro';
+import { RiveFileFactory as RiveFileFactorySpec } from '../specs/RiveFile.nitro';
 import type {
   RiveFileSchema,
   TypedRiveFile,
@@ -12,8 +11,7 @@ import type {
   TypedResolvedReferencedAssets,
 } from './ReferencedAssets';
 
-const RiveFileInternal =
-  NitroModules.createHybridObject<RiveFileFactoryInternal>('RiveFileFactory');
+const RiveFileInternal = new RiveFileFactorySpec();
 
 let _warnedLoadCdnUnsupported = false;
 

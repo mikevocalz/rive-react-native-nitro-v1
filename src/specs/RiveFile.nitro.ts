@@ -1,4 +1,4 @@
-import type { HybridObject } from 'react-native-nitro-modules';
+import { Android, Apple, type HybridObject } from 'react-native-nitro-modules';
 import type { ViewModel } from './ViewModel.nitro';
 import type { ArtboardBy } from './ArtboardBy';
 import type { RiveImage } from './RiveImage.nitro';
@@ -44,11 +44,9 @@ export type ReferencedAssetsType = {
 /**
  * A Rive file (.riv) as created in the Rive editor.
  */
-export interface RiveFile
-  extends HybridObject<{
-    ios: 'swift';
-    android: 'kotlin';
-  }> {
+@Apple({ language: 'swift', allowMultipleImplementations: true })
+@Android({ language: 'kotlin', allowMultipleImplementations: true })
+export declare class RiveFile extends HybridObject {
   /** @deprecated Use getViewModelNamesAsync instead */
   readonly viewModelCount?: number;
   /** @deprecated Use getViewModelNamesAsync + viewModelByNameAsync instead */
@@ -96,11 +94,10 @@ export interface RiveFile
   getEnums(): Promise<RiveEnumDefinition[]>;
 }
 
-export interface RiveFileFactory
-  extends HybridObject<{
-    ios: 'swift';
-    android: 'kotlin';
-  }> {
+@Apple({ language: 'swift', implementation: { className: 'HybridRiveFileFactory' } })
+@Android({ language: 'kotlin', implementation: { className: 'HybridRiveFileFactory' } })
+export declare class RiveFileFactory extends HybridObject {
+  constructor();
   /** @internal Which runtime is in use ("experimental" = the new CommandQueue-based one). For internal testing; will be removed together with the legacy runtime in a future release. */
   readonly backend: string;
   fromURL(
@@ -124,3 +121,6 @@ export interface RiveFileFactory
     referencedAssets?: ReferencedAssetsType
   ): Promise<RiveFile>;
 }
+
+export * from '#nitro/RiveFile';
+export * from '#nitro/RiveFileFactory';

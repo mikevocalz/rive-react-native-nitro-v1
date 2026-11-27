@@ -1,0 +1,53 @@
+{
+  "name": "expo58-example",
+  "main": "expo-router/entry",
+  "version": "1.0.0",
+  "scripts": {
+    "start": "expo start",
+    "android": "expo run:android",
+    "ios": "expo run:ios",
+    "web": "expo start --web",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@react-native-async-storage/async-storage": "2.2.0",
+    "@react-native-picker/picker": "2.11.4",
+    "@react-navigation/bottom-tabs": "^7.15.5",
+    "@react-navigation/elements": "^2.6.3",
+    "@react-navigation/native": "^7.5.2",
+    "@react-navigation/native-stack": "^7.16.0",
+    "@react-navigation/stack": "^7.12.2",
+    "@rive-app/react-native": "workspace:*",
+    "expo": "58.1.0",
+    "expo-constants": "~58.0.16",
+    "expo-font": "~58.0.12",
+    "expo-haptics": "~58.0.8",
+    "expo-image": "~58.0.19",
+    "expo-linking": "~58.0.17",
+    "expo-router": "~58.0.33",
+    "expo-screen-orientation": "~58.0.4",
+    "expo-splash-screen": "~58.0.15",
+    "expo-status-bar": "~58.0.5",
+    "expo-system-ui": "~58.0.7",
+    "expo-web-browser": "~58.1.0",
+    "nitro-core": "1.0.0-alpha.nightly.138.g43e09c161101",
+    "react": "19.3.1",
+    "react-dom": "19.3.0",
+    "react-native": "0.88.1",
+    "react-native-gesture-handler": "~3.3.0",
+    "react-native-harness": "1.4.0-rc.1",
+    "react-native-nitro-modules": "1.0.0-alpha.nightly.138.g43e09c161101",
+    "react-native-reanimated": "4.7.1",
+    "react-native-safe-area-context": "~5.11.1",
+    "react-native-screens": "~4.30.1",
+    "react-native-web": "~0.21.4",
+    "react-native-worklets": "0.13.0",
+    "rive-debug-utils": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/react": "^19.1.1",
+    "babel-preset-expo": "~58.0.27",
+    "typescript": "7.0.2"
+  },
+  "private": true
+}

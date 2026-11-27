@@ -1,42 +1,13 @@
 {
   "$schema": "https://nitro.margelo.com/nitro.schema.json",
+  "environment": "react-native",
   "cxxNamespace": ["rive"],
-  "ios": {
-    "iosModuleName": "RNRive"
+  "apple": {
+    "moduleName": "RNRive"
   },
   "android": {
-    "androidNamespace": ["rive"],
-    "androidCxxLibName": "rive"
+    "namespace": ["rive"],
+    "cxxLibName": "rive"
   },
-  "autolinking": {
-    "RiveFontConfig": {
-      "swift": "HybridRiveFontConfig",
-      "kotlin": "HybridRiveFontConfig"
-    },
-    "RiveFileFactory": {
-      "swift": "HybridRiveFileFactory",
-      "kotlin": "HybridRiveFileFactory"
-    },
-    "RiveFile": {
-      "swift": "HybridRiveFile",
-      "kotlin": "HybridRiveFile"
-    },
-    "RiveView": {
-      "swift": "HybridRiveView",
-      "kotlin": "HybridRiveView"
-    },
-    "RiveImageFactory": {
-      "swift": "HybridRiveImageFactory",
-      "kotlin": "HybridRiveImageFactory"
-    },
-    "RiveRuntime": {
-      "swift": "HybridRiveRuntime",
-      "kotlin": "HybridRiveRuntime"
-    },
-    "RiveLogger": {
-      "swift": "HybridRiveLogger",
-      "kotlin": "HybridRiveLogger"
-    }
-  },
-  "ignorePaths": ["node_modules", "**/node_modules", "rive-debug-utils"]
+  "ignorePaths": ["**/node_modules", "rive-debug-utils", "example", "expo58-example", "lib"]
 }

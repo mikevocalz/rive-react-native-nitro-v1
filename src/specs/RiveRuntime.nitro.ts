@@ -1,12 +1,11 @@
-import type { HybridObject } from 'react-native-nitro-modules';
+import { Android, Apple, type HybridObject } from 'react-native-nitro-modules';
 
 export type AndroidRenderBackend = 'opengl' | 'vulkan';
 
-export interface RiveRuntime
-  extends HybridObject<{
-    ios: 'swift';
-    android: 'kotlin';
-  }> {
+@Apple({ language: 'swift', implementation: { className: 'HybridRiveRuntime' } })
+@Android({ language: 'kotlin', implementation: { className: 'HybridRiveRuntime' } })
+export declare class RiveRuntime extends HybridObject {
+  constructor();
   initialize(): Promise<void>;
   readonly isInitialized: boolean;
   readonly initError: string | undefined;
@@ -14,3 +13,5 @@ export interface RiveRuntime
   setGPUCanvasEnabled(enabled: boolean): void;
   readonly isGPUCanvasEnabled: boolean;
 }
+
+export * from '#nitro/RiveRuntime';

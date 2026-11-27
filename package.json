@@ -1,14 +1,14 @@
 {
   "name": "@rive-app/react-native",
-  "version": "0.5.20",
-  "description": "React Native runtime for Rive. Rive is an agent-native 2D and 3D engine for games, apps, and interactive UI.",
-  "main": "./lib/module/index.js",
-  "types": "./lib/typescript/src/index.d.ts",
+  "version": "0.5.20-nitro-v1.0",
+  "description": "React Native runtime for Rive. Rive is an agent-native 2D and 3D engine for games, apps, and interactive UI. Nitro Modules V1 port.",
+  "main": "./lib/index.js",
+  "types": "./lib/index.d.ts",
   "exports": {
     ".": {
       "source": "./src/index.tsx",
-      "types": "./lib/typescript/src/index.d.ts",
-      "default": "./lib/module/index.js"
+      "types": "./lib/index.d.ts",
+      "default": "./lib/index.js"
     },
     "./package.json": "./package.json"
   },
@@ -16,45 +16,49 @@
     "cli",
     "src",
     "lib",
-    "android",
-    "ios",
-    "cpp",
+    "android/build.gradle",
+    "android/gradle.properties",
+    "android/fix-prefab.gradle",
+    "android/CMakeLists.txt",
+    "android/src",
+    "apple/**/*.h",
+    "apple/**/*.m",
+    "apple/**/*.mm",
+    "apple/**/*.swift",
     "nitrogen",
+    "nitro.json",
     "*.podspec",
+    "Package.swift",
     "react-native.config.js",
-    "!ios/build",
-    "!android/build",
-    "!android/gradle",
-    "!android/gradlew",
-    "!android/gradlew.bat",
-    "!android/local.properties",
+    "NOTICE",
     "!**/__tests__",
     "!**/__fixtures__",
     "!**/__mocks__",
     "!**/.*"
   ],
   "scripts": {
-    "example": "yarn workspace react-native-rive-example",
+    "example": "yarn workspace expo58-example",
     "test": "jest",
-    "typecheck": "tsc",
+    "typecheck": "tsc --noEmit",
     "lint": "eslint \"**/*.{js,ts,tsx}\"",
-    "clean": "del-cli android/build example/android/build example/android/app/build example/ios/build lib",
-    "prepare": "npx react-native-builder-bob@^0.40.0 build && yarn build:cli",
+    "clean": "del-cli android/build expo58-example/android/build expo58-example/ios/build lib",
+    "prepare": "yarn build",
     "nitrogen": "nitrogen && npx tsx scripts/nitrogen-postprocess.ts",
     "rive-gen-types": "node scripts/rive-gen-types.ts",
     "build:settle-probe": "rive example/assets/rive-src/settle_probe --once && cp example/assets/rive-src/settle_probe/build/settle_probe.riv example/assets/rive/ && node scripts/rive-gen-types.ts example/assets/rive/settle_probe.riv",
     "build:artboard-slots": "rive example/assets/rive-src/artboard_slots --once && cp example/assets/rive-src/artboard_slots/build/artboard_slots.riv example/assets/rive/ && node scripts/rive-gen-types.ts example/assets/rive/artboard_slots.riv",
     "release": "release-it",
-    "dev:ios": "cd example && xed ios",
-    "dev:android": "cd example && open -a \"/Applications/Android Studio.app\" ./android",
-    "copy:nitrogen-config": "mkdir -p lib/nitrogen/generated/shared/json && cp nitrogen/generated/shared/json/RiveViewConfig.json lib/nitrogen/generated/shared/json/",
+    "dev:ios": "cd expo58-example && xed ios",
+    "dev:android": "cd expo58-example && open -a \"/Applications/Android Studio.app\" ./android",
     "lint:swift": "./scripts/lint-swift.sh",
     "lint:kotlin": "./scripts/lint-kotlin.sh",
     "lint:fix:kotlin": "./scripts/lint-fix-kotlin.sh",
     "lint:native": "yarn lint:swift && yarn lint:kotlin",
     "typetest": "tsd --typings src/index.tsx",
     "test:scripts": "node --test --test-concurrency=1 \"scripts/__tests__/*.test.ts\"",
-    "build:cli": "esbuild scripts/rive-gen-types.ts --outfile=lib/cli/rive-gen-types.cjs --format=cjs --platform=node --target=node20 --log-override:empty-import-meta=silent"
+    "build:cli": "esbuild scripts/rive-gen-types.ts --outfile=lib/cli/rive-gen-types.cjs --format=cjs --platform=node --target=node20 --log-override:empty-import-meta=silent",
+    "build": "tsc -p tsconfig.build.json && yarn build:cli",
+    "release:branches": "node scripts/build-release-branches.mjs"
   },
   "keywords": [
     "react-native",
@@ -89,14 +93,14 @@
     "@eslint/compat": "^1.2.7",
     "@eslint/eslintrc": "^3.3.0",
     "@eslint/js": "^9.22.0",
-    "@react-native/babel-preset": "0.79.2",
+    "@react-native/babel-preset": "0.88.1",
     "@react-native/eslint-config": "^0.78.0",
     "@release-it/conventional-changelog": "^9.0.2",
     "@rive-app/canvas": "^2.39.0",
     "@testing-library/react-hooks": "^8.0.1",
     "@testing-library/react-native": "^13.3.3",
     "@types/jest": "^29.5.5",
-    "@types/react": "^19.0.0",
+    "@types/react": "^19.1.1",
     "@types/react-test-renderer": "^19",
     "@typescript-eslint/eslint-plugin": "^8.46.4",
     "@typescript-eslint/parser": "^8.46.4",
@@ -110,29 +114,27 @@
     "eslint-plugin-prettier": "^5.2.3",
     "expect": "29.7.0",
     "jest": "^29.7.0",
-    "nitrogen": "0.36.5",
+    "nitro-core": "1.0.0-alpha.nightly.138.g43e09c161101",
+    "nitrogen": "1.0.0-alpha.nightly.138.g43e09c161101",
     "prettier": "^3.0.3",
-    "react": "19.2.3",
-    "react-native": "0.79.2",
-    "react-native-builder-bob": "^0.40.10",
-    "react-native-nitro-modules": "0.36.5",
-    "react-test-renderer": "19.2.3",
+    "react": "19.3.1",
+    "react-native": "0.88.1",
+    "react-native-nitro-modules": "1.0.0-alpha.nightly.138.g43e09c161101",
+    "react-test-renderer": "19.3.1",
     "release-it": "^17.10.0",
     "tsd": "^0.33.0",
     "turbo": "^1.10.7",
-    "typescript": "^5.2.2"
+    "typescript": "7.0.2"
   },
   "peerDependencies": {
     "@rive-app/canvas": "^2.39.0",
+    "nitro-core": "*",
     "react": "*",
-    "react-native": "*",
-    "react-native-nitro-modules": ">=0.35.10 <0.38"
+    "react-native": ">=0.88.0",
+    "react-native-nitro-modules": "*"
   },
   "workspaces": [
-    "example",
-    "expo-example",
-    "expo55-example",
-    "expo57-example",
+    "expo58-example",
     "rive-debug-utils"
   ],
   "packageManager": "yarn@3.6.1",
@@ -153,9 +155,7 @@
       "<rootDir>/example/node_modules",
       "<rootDir>/lib/"
     ],
-    "moduleNameMapper": {
-      "^../nitrogen/generated/shared/json/RiveViewConfig\\.json$": "<rootDir>/jest-setup.js"
-    }
+    "moduleNameMapper": {}
   },
   "commitlint": {
     "extends": [
@@ -187,32 +187,6 @@
     "tabWidth": 2,
     "trailingComma": "es5",
     "useTabs": false
-  },
-  "react-native-builder-bob": {
-    "source": "src",
-    "output": "lib",
-    "targets": [
-      [
-        "module",
-        {
-          "esm": true,
-          "configFile": true
-        }
-      ],
-      [
-        "typescript",
-        {
-          "project": "tsconfig.build.json"
-        }
-      ],
-      [
-        "custom",
-        {
-          "script": "copy:nitrogen-config",
-          "clean": "lib/nitrogen"
-        }
-      ]
-    ]
   },
   "tsd": {
     "typings": "src/index.tsx",
@@ -249,6 +223,24 @@
   "peerDependenciesMeta": {
     "@rive-app/canvas": {
       "optional": true
+    },
+    "nitro-core": {
+      "optional": true
+    },
+    "react-native-nitro-modules": {
+      "optional": true
     }
+  },
+  "module": "./lib/index.js",
+  "react-native": "./lib/index.js",
+  "source": "./src/index.tsx",
+  "imports": {
+    "#nitro/*": "./nitrogen/generated/shared/javascript/*.cjs"
+  },
+  "swiftpmConfig": {
+    "name": "RNRive",
+    "dependencies": [
+      "react-native-nitro-modules"
+    ]
   }
 }
