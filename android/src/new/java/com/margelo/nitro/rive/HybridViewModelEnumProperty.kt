@@ -4,7 +4,7 @@ import androidx.annotation.Keep
 import com.facebook.proguard.annotations.DoNotStrip
 import com.margelo.nitro.core.Callback
 import com.margelo.nitro.core.Promise
-import com.margelo.nitro.core.invoke
+import com.margelo.nitro.core.callAndForget
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import com.rive.RiveReactNativeView
@@ -51,7 +51,7 @@ class HybridViewModelEnumProperty(
   }
 
   override fun addListener(onChanged: Callback<(value: String) -> Unit>): Callback<() -> Unit> {
-    val remover = addListenerInternal { onChanged(it) }
+    val remover = addListenerInternal { onChanged.callAndForget(it) }
     ensureValueListenerJob(instance.getEnumFlow(path))
     return remover.toListenerRemover()
   }

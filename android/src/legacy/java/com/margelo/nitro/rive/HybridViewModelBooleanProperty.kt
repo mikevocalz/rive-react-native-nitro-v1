@@ -5,7 +5,7 @@ import app.rive.runtime.kotlin.core.ViewModelBooleanProperty
 import com.facebook.proguard.annotations.DoNotStrip
 import com.margelo.nitro.core.Callback
 import com.margelo.nitro.core.Promise
-import com.margelo.nitro.core.invoke
+import com.margelo.nitro.core.callAndForget
 
 @Keep
 @DoNotStrip
@@ -39,7 +39,7 @@ class HybridViewModelBooleanProperty(private val viewModelBoolean: ViewModelBool
   }
 
   override fun addListener(onChanged: Callback<(value: Boolean) -> Unit>): Callback<() -> Unit> {
-    val remover = addListenerInternal { onChanged(it) }
+    val remover = addListenerInternal { onChanged.callAndForget(it) }
     ensureValueListenerJob(viewModelBoolean.valueFlow)
     return remover.toListenerRemover()
   }

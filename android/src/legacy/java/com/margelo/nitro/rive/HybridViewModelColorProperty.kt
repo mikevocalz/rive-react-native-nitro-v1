@@ -5,7 +5,7 @@ import app.rive.runtime.kotlin.core.ViewModelColorProperty
 import com.facebook.proguard.annotations.DoNotStrip
 import com.margelo.nitro.core.Callback
 import com.margelo.nitro.core.Promise
-import com.margelo.nitro.core.invoke
+import com.margelo.nitro.core.callAndForget
 
 @Keep
 @DoNotStrip
@@ -39,7 +39,7 @@ class HybridViewModelColorProperty(private val viewModelColor: ViewModelColorPro
   }
 
   override fun addListener(onChanged: Callback<(value: Double) -> Unit>): Callback<() -> Unit> {
-    val remover = addListenerInternal { intValue: Int -> onChanged(intValue.toDouble()) }
+    val remover = addListenerInternal { intValue: Int -> onChanged.callAndForget(intValue.toDouble()) }
     ensureValueListenerJob(viewModelColor.valueFlow)
     return remover.toListenerRemover()
   }
