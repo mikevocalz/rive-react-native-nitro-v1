@@ -138,6 +138,7 @@
     "react-native-nitro-modules": "*"
   },
   "workspaces": [
+    "example",
     "expo58-example",
     "rive-debug-utils"
   ],

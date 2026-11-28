@@ -26,21 +26,13 @@ yarn android
 
 ### iOS
 
-For iOS, remember to install CocoaPods dependencies (this only needs to be run on first clone or after updating native deps).
-
-The first time you create a new project, run the Ruby bundler to install CocoaPods itself:
+The iOS project builds through Swift Package Manager, because Nitro V1 libraries ship SwiftPM packages. Run this on first clone and after you add or update a native dependency:
 
 ```sh
-bundle install
+npx react-native spm
 ```
 
-Then, and every time you update your native dependencies, run:
-
-```sh
-bundle exec pod install
-```
-
-For more information, please visit [CocoaPods Getting Started guide](https://guides.cocoapods.org/using/getting-started.html).
+Then open `ios/RiveExample.xcodeproj` (there is no workspace), or run:
 
 ```sh
 yarn ios
