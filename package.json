@@ -40,7 +40,7 @@
   "scripts": {
     "example": "yarn workspace expo58-example",
     "test": "jest",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "node node_modules/@typescript/native/bin/tsc --noEmit",
     "lint": "eslint \"**/*.{js,ts,tsx}\"",
     "clean": "del-cli android/build expo58-example/android/build expo58-example/ios/build lib",
     "prepare": "yarn build",
@@ -58,7 +58,7 @@
     "typetest": "tsd --typings src/index.tsx",
     "test:scripts": "node --test --test-concurrency=1 \"scripts/__tests__/*.test.ts\"",
     "build:cli": "esbuild scripts/rive-gen-types.ts --outfile=lib/cli/rive-gen-types.cjs --format=cjs --platform=node --target=node20 --log-override:empty-import-meta=silent",
-    "build": "tsc -p tsconfig.build.json && yarn build:cli",
+    "build": "node node_modules/@typescript/native/bin/tsc -p tsconfig.build.json && yarn build:cli",
     "release:branches": "node scripts/build-release-branches.mjs"
   },
   "keywords": [
@@ -90,12 +90,14 @@
     "registry": "https://registry.npmjs.org/"
   },
   "devDependencies": {
+    "@babel/plugin-syntax-decorators": "^7.27.1",
     "@commitlint/config-conventional": "^19.6.0",
     "@eslint/compat": "^1.2.7",
     "@eslint/eslintrc": "^3.3.0",
     "@eslint/js": "^9.22.0",
     "@react-native/babel-preset": "0.88.1",
     "@react-native/eslint-config": "^0.78.0",
+    "@react-native/jest-preset": "0.88.1",
     "@release-it/conventional-changelog": "^9.0.2",
     "@rive-app/canvas": "^2.39.0",
     "@testing-library/react-hooks": "^8.0.1",
@@ -105,6 +107,7 @@
     "@types/react-test-renderer": "^19",
     "@typescript-eslint/eslint-plugin": "^8.46.4",
     "@typescript-eslint/parser": "^8.46.4",
+    "@typescript/native": "npm:typescript@7.0.2",
     "babel-plugin-react-compiler": "^1.0.0",
     "commitlint": "^19.6.1",
     "del-cli": "^5.1.0",
@@ -125,7 +128,7 @@
     "release-it": "^17.10.0",
     "tsd": "^0.33.0",
     "turbo": "^1.10.7",
-    "typescript": "7.0.2"
+    "typescript": "npm:@typescript/typescript6@6.0.2"
   },
   "peerDependencies": {
     "@rive-app/canvas": "^2.39.0",
@@ -140,7 +143,7 @@
   ],
   "packageManager": "yarn@3.6.1",
   "jest": {
-    "preset": "react-native",
+    "preset": "@react-native/jest-preset",
     "setupFilesAfterEnv": [
       "<rootDir>/jest-setup.js"
     ],
@@ -198,13 +201,15 @@
           "./src/index"
         ]
       },
-      "moduleResolution": "bundler",
+      "moduleResolution": "NodeNext",
       "jsx": "react-jsx",
       "lib": [
         "ESNext"
       ],
       "strict": true,
-      "allowArbitraryExtensions": true
+      "allowArbitraryExtensions": true,
+      "module": "NodeNext",
+      "verbatimModuleSyntax": false
     }
   },
   "create-react-native-library": {

@@ -12,10 +12,7 @@ export class DataBindByName implements DataBindByNameInterface {
   }
 }
 
-export {
-  NitroRiveView,
-  type RiveViewRef,
-} from './core/NitroRiveViewComponent';
+export { NitroRiveView, type RiveViewRef } from './core/NitroRiveViewComponent';
 
 export { RiveView, type RiveViewProps } from './core/RiveView';
 export type { RiveViewMethods };

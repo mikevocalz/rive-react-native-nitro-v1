@@ -434,7 +434,7 @@ export function useViewModelInstanceAsync(
       result.error
         ? `useViewModelInstance: ${result.error.message}`
         : 'useViewModelInstance: Failed to get ViewModelInstance. ' +
-          'Ensure the source has a valid ViewModel and instance available.'
+            'Ensure the source has a valid ViewModel and instance available.'
     );
   }
 

@@ -55,11 +55,12 @@ export type EnumValues<
  * A typed enum property whose value and setter are constrained to the specific enum values
  * extracted from the .riv file schema.
  */
-export interface TypedViewModelEnumProperty<Values extends string = string>
-  extends Omit<
-    ViewModelEnumProperty,
-    'value' | 'getValueAsync' | 'set' | 'setValueAsync' | 'addListener'
-  > {
+export interface TypedViewModelEnumProperty<
+  Values extends string = string,
+> extends Omit<
+  ViewModelEnumProperty,
+  'value' | 'getValueAsync' | 'set' | 'setValueAsync' | 'addListener'
+> {
   /** @deprecated Use getValueAsync (read) or set(value) (write) instead */
   value: Values;
   getValueAsync(): Promise<Values>;
@@ -129,9 +130,9 @@ type NestedPathsOfKind<
 > = Depth extends 0
   ? never
   : {
-      [P in VMRefPropNames<
-        T['viewModels'][VMName]
-      >]: `${P}/${PathsOfKind<T, VMRefNameResolved<T, VMName, P & keyof T['viewModels'][VMName]>, Kind, PrevDepth[Depth]>}`;
+      [
+        P in VMRefPropNames<T['viewModels'][VMName]>
+      ]: `${P}/${PathsOfKind<T, VMRefNameResolved<T, VMName, P & keyof T['viewModels'][VMName]>, Kind, PrevDepth[Depth]>}`;
     }[VMRefPropNames<T['viewModels'][VMName]>];
 
 /**
@@ -149,9 +150,8 @@ export type PathsOfKind<
 > =
   IsBaseSchema<T> extends true
     ? string
-    :
-        | VMPropsOfKind<T['viewModels'][VMName], Kind>
-        | NestedPathsOfKind<T, VMName, Kind, Depth>;
+    : | VMPropsOfKind<T['viewModels'][VMName], Kind>
+      | NestedPathsOfKind<T, VMName, Kind, Depth>;
 
 /**
  * The schema type string found at a (possibly nested) property path,
@@ -191,18 +191,18 @@ export interface TypedViewModelInstance<
   T extends RiveFileSchema,
   VMName extends keyof T['viewModels'] & string,
 > extends Omit<
-    ViewModelInstance,
-    | 'numberProperty'
-    | 'stringProperty'
-    | 'booleanProperty'
-    | 'colorProperty'
-    | 'triggerProperty'
-    | 'enumProperty'
-    | 'imageProperty'
-    | 'listProperty'
-    | 'viewModel'
-    | 'viewModelAsync'
-  > {
+  ViewModelInstance,
+  | 'numberProperty'
+  | 'stringProperty'
+  | 'booleanProperty'
+  | 'colorProperty'
+  | 'triggerProperty'
+  | 'enumProperty'
+  | 'imageProperty'
+  | 'listProperty'
+  | 'viewModel'
+  | 'viewModelAsync'
+> {
   numberProperty(
     path: PathsOfKind<T, VMName, 'number'>
   ): ViewModelNumberProperty | undefined;

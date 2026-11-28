@@ -7,7 +7,9 @@
     "android": "expo run:android",
     "ios": "expo run:ios",
     "web": "expo start --web",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test:harness:ios": "react-native-harness --harnessRunner ios",
+    "test:harness:android": "react-native-harness --harnessRunner android"
   },
   "dependencies": {
     "@react-native-async-storage/async-storage": "2.2.0",
@@ -45,6 +47,8 @@
     "rive-debug-utils": "workspace:*"
   },
   "devDependencies": {
+    "@react-native-harness/platform-android": "1.4.0-rc.1",
+    "@react-native-harness/platform-apple": "1.4.0-rc.1",
     "@types/react": "^19.1.1",
     "babel-preset-expo": "~58.0.27",
     "typescript": "7.0.2"

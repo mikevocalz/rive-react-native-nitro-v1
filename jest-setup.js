@@ -6,9 +6,16 @@ const mockRiveFileFactory = {
   fromBytes: jest.fn(),
 };
 
+// Nitro V1 constructs HybridObjects with `new X()`, where X comes from
+// NitroModules.getHybridClass(name). Every class constructs the shared mock,
+// as createHybridObject did under Nitro 0.x.
 jest.mock('react-native-nitro-modules', () => ({
   NitroModules: {
-    createHybridObject: jest.fn(() => mockRiveFileFactory),
+    getHybridClass: jest.fn(() =>
+      jest.fn(function MockHybridObject() {
+        return mockRiveFileFactory;
+      })
+    ),
   },
   getHostComponent: jest.fn(() => 'RiveView'),
 }));

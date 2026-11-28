@@ -39,8 +39,7 @@ interface UseViewModelInstanceBaseParams {
   onInit?: (instance: ViewModelInstance) => void;
 }
 
-interface UseViewModelInstanceFileBaseParams
-  extends UseViewModelInstanceBaseParams {
+interface UseViewModelInstanceFileBaseParams extends UseViewModelInstanceBaseParams {
   /**
    * The ViewModel instance name (uses `createInstanceByName()`).
    * If not provided, creates the default instance.
@@ -51,8 +50,7 @@ interface UseViewModelInstanceFileBaseParams
 /**
  * Use the ViewModel assigned to the default artboard.
  */
-interface UseViewModelInstanceFileDefault
-  extends UseViewModelInstanceFileBaseParams {
+interface UseViewModelInstanceFileDefault extends UseViewModelInstanceFileBaseParams {
   artboardName?: never;
   viewModelName?: never;
 }
@@ -60,8 +58,7 @@ interface UseViewModelInstanceFileDefault
 /**
  * Use the ViewModel assigned to a specific artboard.
  */
-interface UseViewModelInstanceFileByArtboard
-  extends UseViewModelInstanceFileBaseParams {
+interface UseViewModelInstanceFileByArtboard extends UseViewModelInstanceFileBaseParams {
   /**
    * Get the ViewModel assigned to this artboard.
    */
@@ -73,8 +70,7 @@ interface UseViewModelInstanceFileByArtboard
  * Use a ViewModel by name (file-wide lookup).
  * ViewModels are defined at the file level, not per-artboard.
  */
-interface UseViewModelInstanceFileByViewModelName
-  extends UseViewModelInstanceFileBaseParams {
+interface UseViewModelInstanceFileByViewModelName extends UseViewModelInstanceFileBaseParams {
   artboardName?: never;
   /**
    * The name of the ViewModel to use (uses `viewModelByName()`).
@@ -113,8 +109,7 @@ type UseViewModelInstanceFileParamsFor<
       viewModelName: N & VMNameArg<S>;
     });
 
-export interface UseViewModelInstanceViewModelParams
-  extends UseViewModelInstanceBaseParams {
+export interface UseViewModelInstanceViewModelParams extends UseViewModelInstanceBaseParams {
   /**
    * The ViewModel instance name (uses `createInstanceByName()`).
    * If not provided, creates the default instance.
@@ -259,15 +254,14 @@ type UseViewModelInstanceFileResult<
   IsBaseSchema<S> extends true
     ? UseViewModelInstanceResult
     : N extends Extract<keyof S['viewModels'], string>
-      ?
-          | {
-              instance: TypedViewModelInstance<S, N>;
-              isLoading: false;
-              error: null;
-            }
-          | { instance: null; isLoading: false; error: Error }
-          | { instance: null; isLoading: false; error: null }
-          | { instance: undefined; isLoading: true; error: null }
+      ? | {
+            instance: TypedViewModelInstance<S, N>;
+            isLoading: false;
+            error: null;
+          }
+        | { instance: null; isLoading: false; error: Error }
+        | { instance: null; isLoading: false; error: null }
+        | { instance: undefined; isLoading: true; error: null }
       : UseViewModelInstanceResult;
 
 /** File-source result with `required: true` — the `null` cases are removed. */
@@ -278,13 +272,12 @@ type UseViewModelInstanceFileRequiredResult<
   IsBaseSchema<S> extends true
     ? UseViewModelInstanceRequiredResult
     : N extends Extract<keyof S['viewModels'], string>
-      ?
-          | {
-              instance: TypedViewModelInstance<S, N>;
-              isLoading: false;
-              error: null;
-            }
-          | { instance: undefined; isLoading: true; error: null }
+      ? | {
+            instance: TypedViewModelInstance<S, N>;
+            isLoading: false;
+            error: null;
+          }
+        | { instance: undefined; isLoading: true; error: null }
       : UseViewModelInstanceRequiredResult;
 
 /**
@@ -561,7 +554,7 @@ function useViewModelInstanceSync(
       result.error
         ? `useViewModelInstance: ${result.error}`
         : 'useViewModelInstance: Failed to get ViewModelInstance. ' +
-          'Ensure the source has a valid ViewModel and instance available.'
+            'Ensure the source has a valid ViewModel and instance available.'
     );
   }
 

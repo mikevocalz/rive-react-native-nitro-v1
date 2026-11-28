@@ -54,8 +54,7 @@ type Scenario = (typeof SCENARIOS)[number];
 const isMountScenario = (s: Scenario) => s.startsWith('mount');
 
 declare const HermesInternal:
-  | { getInstrumentedStats?: () => Record<string, number> }
-  | undefined;
+  { getInstrumentedStats?: () => Record<string, number> } | undefined;
 
 function jsHeapMB(): string {
   const stats = HermesInternal?.getInstrumentedStats?.();

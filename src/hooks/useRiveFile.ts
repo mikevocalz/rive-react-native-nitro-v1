@@ -105,10 +105,9 @@ export type UseRiveFileResult =
  */
 type UseRiveFileResultFor<T extends RiveFileSchema> = RiveFileSchema extends T
   ? UseRiveFileResult
-  :
-      | { riveFile: TypedRiveFile<T>; isLoading: false; error: null }
-      | { riveFile: null; isLoading: false; error: Error }
-      | { riveFile: undefined; isLoading: true; error: null };
+  : | { riveFile: TypedRiveFile<T>; isLoading: false; error: null }
+    | { riveFile: null; isLoading: false; error: Error }
+    | { riveFile: undefined; isLoading: true; error: null };
 
 // Single generic signature (not a typed + untyped overload pair): an invalid
 // referencedAssets key or type on a schema-typed asset must be a hard error

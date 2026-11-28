@@ -4,8 +4,14 @@ import { Android, Apple, type HybridObject } from 'react-native-nitro-modules';
 @Android({ language: 'kotlin', allowMultipleImplementations: true })
 export declare class FallbackFont extends HybridObject {}
 
-@Apple({ language: 'swift', implementation: { className: 'HybridRiveFontConfig' } })
-@Android({ language: 'kotlin', implementation: { className: 'HybridRiveFontConfig' } })
+@Apple({
+  language: 'swift',
+  implementation: { className: 'HybridRiveFontConfig' },
+})
+@Android({
+  language: 'kotlin',
+  implementation: { className: 'HybridRiveFontConfig' },
+})
 export declare class RiveFontConfig extends HybridObject {
   constructor();
   loadFontFromURL(url: string): Promise<FallbackFont>;
