@@ -28,6 +28,7 @@
     "nitrogen",
     "nitro.json",
     "*.podspec",
+    "nitro_v1_cocoapods.rb",
     "Package.swift",
     "react-native.config.js",
     "NOTICE",
