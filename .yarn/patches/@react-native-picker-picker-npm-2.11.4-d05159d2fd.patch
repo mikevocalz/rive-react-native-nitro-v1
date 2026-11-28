@@ -3,10 +3,12 @@ new file mode 100644
 index 0000000000000000000000000000000000000000..fecf4f87cc15174996c90f93637dd0c056525cb1
 --- /dev/null
 +++ b/Package.swift
-@@ -0,0 +1,49 @@
+@@ -0,0 +1,51 @@
 +// swift-tools-version: 6.0
 +// Scaffolded by `react-native spm scaffold` (format 20), then edited: publicHeadersPath is
-+// include/ so SwiftPM accepts the target (see the header in include/). No scaffold marker: a re-scaffold skips it.
++// include/ so SwiftPM accepts the target (see the header in include/), and RCT_NEW_ARCH_ENABLED is defined
++// as install_modules_dependencies does for the podspec; without it RNCPickerComponentView compiles out.
++// No scaffold marker: a re-scaffold skips it.
 +// Cache slot: 0.88.1/dual-flavor
 +// Edit the contents below if needed and re-run `npx patch-package <dep-name>`
 +// to persist across `npm install`. To regenerate from the podspec, remove
@@ -46,8 +48,8 @@ index 0000000000000000000000000000000000000000..fecf4f87cc15174996c90f93637dd0c0
 +                "ios/RNCPickerManager.mm",
 +            ],
 +            publicHeadersPath: "include",
-+            cSettings: [.headerSearchPath("ios"), .headerSearchPath("."), .unsafeFlags(["-include", "react-native-spm-prefix.h"])],
-+            cxxSettings: [.headerSearchPath("ios"), .headerSearchPath("."), .unsafeFlags(["-include", "react-native-spm-prefix.h"]), .define("DEBUG", .when(configuration: .debug)), .define("NDEBUG", .when(configuration: .release))],
++            cSettings: [.headerSearchPath("ios"), .headerSearchPath("."), .unsafeFlags(["-include", "react-native-spm-prefix.h"]), .define("RCT_NEW_ARCH_ENABLED", to: "1")],
++            cxxSettings: [.headerSearchPath("ios"), .headerSearchPath("."), .unsafeFlags(["-include", "react-native-spm-prefix.h"]), .define("RCT_NEW_ARCH_ENABLED", to: "1"), .define("DEBUG", .when(configuration: .debug)), .define("NDEBUG", .when(configuration: .release))],
 +            linkerSettings: [.linkedFramework("UIKit"), .linkedFramework("Foundation"), .linkedFramework("CoreGraphics")]
 +        ),
 +    ],

@@ -4285,11 +4285,11 @@ __metadata:
 
 "@react-native-picker/picker@patch:@react-native-picker/picker@npm%3A2.11.4#./.yarn/patches/@react-native-picker-picker-npm-2.11.4-d05159d2fd.patch::locator=%40rive-app%2Freact-native%40workspace%3A.":
   version: 2.11.4
-  resolution: "@react-native-picker/picker@patch:@react-native-picker/picker@npm%3A2.11.4#./.yarn/patches/@react-native-picker-picker-npm-2.11.4-d05159d2fd.patch::version=2.11.4&hash=5b9e2f&locator=%40rive-app%2Freact-native%40workspace%3A."
+  resolution: "@react-native-picker/picker@patch:@react-native-picker/picker@npm%3A2.11.4#./.yarn/patches/@react-native-picker-picker-npm-2.11.4-d05159d2fd.patch::version=2.11.4&hash=e3a45d&locator=%40rive-app%2Freact-native%40workspace%3A."
   peerDependencies:
     react: "*"
     react-native: "*"
-  checksum: 76ee84d4d9fdd25ba923c92e9e2d41d586ecd7fa86f236a734132eb2207bccea3a975a26fd3ec25714627b5eb688a5561a668d7f1fb6f48510ca4fdd2bfb18ec
+  checksum: 17cbc2037106fa20c26d16cb7739bb33e6deaeb17ee71424339f915e16ae389101bb477a671db984bb93a40014b5b8781865b76b3ec8bc4caa54faab6b1b4a9e
   languageName: node
   linkType: hard
 
