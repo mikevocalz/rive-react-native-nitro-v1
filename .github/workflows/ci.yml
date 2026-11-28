@@ -228,7 +228,7 @@ jobs:
             -derivedDataPath build \
             -project expo58example.xcodeproj \
             -scheme expo58example \
-            -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' \
             -configuration Debug \
             build \
             CODE_SIGNING_ALLOWED=NO
@@ -281,7 +281,7 @@ jobs:
             -derivedDataPath build \
             -project expo58example.xcodeproj \
             -scheme expo58example \
-            -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' \
             -configuration Debug \
             build \
             CODE_SIGNING_ALLOWED=NO
@@ -596,7 +596,7 @@ jobs:
             -derivedDataPath build \
             -project expo58example.xcodeproj \
             -scheme expo58example \
-            -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' \
             -configuration Debug \
             build \
             CODE_SIGNING_ALLOWED=NO
