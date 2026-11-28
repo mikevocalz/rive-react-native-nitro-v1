@@ -98,7 +98,7 @@ jobs:
       - name: Build package
         run: yarn prepare
   build-android:
-    # Builds the Expo 57 example — the default Android build on CI. Shares
+    # Builds the Expo 58 example — the default Android build on CI. Shares
     # its build cache key with the test-harness-android job (cache warmer +
     # exact-key short-circuit). The bare example is built by the scheduled
     # bare-example workflow.
@@ -119,8 +119,8 @@ jobs:
         id: build-cache-check
         uses: actions/cache/restore@v4
         with:
-          path: expo57-example/android/app/build
-          key: ${{ runner.os }}-android-build-expo57-${{ env.ANDROID_API_LEVEL }}-${{ hashFiles('package.json', 'yarn.lock', 'android/**', 'nitrogen/generated/android/**', 'expo57-example/package.json', 'expo57-example/app.json', 'expo57-example/app.config.js', 'expo57-example/assets/**') }}
+          path: expo58-example/android/app/build
+          key: ${{ runner.os }}-android-build-expo58-${{ env.ANDROID_API_LEVEL }}-${{ hashFiles('package.json', 'yarn.lock', 'android/**', 'nitrogen/generated/android/**', 'expo58-example/package.json', 'expo58-example/app.json', 'expo58-example/app.config.js', 'expo58-example/react-native.config.js', 'expo58-example/assets/**') }}
           lookup-only: true
 
       - name: Install JDK
@@ -142,7 +142,7 @@ jobs:
 
       - name: Expo prebuild
         if: steps.build-cache-check.outputs.cache-hit != 'true'
-        working-directory: expo57-example
+        working-directory: expo58-example
         run: npx expo prebuild -p android --no-install
 
       - name: Cache Gradle
@@ -152,14 +152,14 @@ jobs:
           path: |
             ~/.gradle/wrapper
             ~/.gradle/caches
-          key: ${{ runner.os }}-gradle-harness-${{ hashFiles('expo57-example/android/gradle/wrapper/gradle-wrapper.properties') }}
+          key: ${{ runner.os }}-gradle-harness-${{ hashFiles('expo58-example/android/gradle/wrapper/gradle-wrapper.properties') }}
           restore-keys: |
             ${{ runner.os }}-gradle-harness-
             ${{ runner.os }}-gradle-
 
       - name: Build Android app
         if: steps.build-cache-check.outputs.cache-hit != 'true'
-        working-directory: expo57-example/android
+        working-directory: expo58-example/android
         env:
           JAVA_OPTS: "-XX:MaxHeapSize=6g"
         run: |
@@ -169,24 +169,20 @@ jobs:
         if: steps.build-cache-check.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
         with:
-          path: expo57-example/android/app/build
+          path: expo58-example/android/app/build
           key: ${{ steps.build-cache-check.outputs.cache-primary-key }}
 
   build-ios:
-    # Builds the Expo 57 example — the default iOS build on CI. It uses
-    # Expo's precompiled React Native XCFrameworks plus the EAS prebuilt
-    # third-party pods, so a cold build is ~2.5x faster than the bare
-    # example (which the test-harness-ios jobs still build and exercise).
-    # Pinned: macos-latest is mid-migration to macOS 26, whose simulator set
-    # has no iPhone 16 Pro on an iOS >=26 runtime, breaking the harness boot.
-    runs-on: macos-15
+    # Builds the Expo 58 example — the default iOS build on CI. Nitro V1
+    # builds Apple targets through SwiftPM (Package.swift, swift-tools 6.4),
+    # so the example runs with experiments.swiftPackageManager: prebuild
+    # injects React Native's prebuilt XCFrameworks and the autolinked
+    # packages into the .xcodeproj, and there is no Podfile or workspace.
+    # Swift 6.4 needs Xcode 27, which only the xcode-27 image has.
+    runs-on: xcode-27
     timeout-minutes: 45
     env:
-      XCODE_VERSION: 26.3
-      # Same bucket EAS Build uses for prebuilt third-party XCFrameworks
-      # (reanimated, worklets, ...). Unofficial endpoint — on 404 or if it
-      # ever breaks, pods silently fall back to building from source.
-      EXPO_PRECOMPILED_MODULES_BASE_URL: https://storage.googleapis.com/eas-build-precompiled-modules/
+      XCODE_VERSION: '27.1'
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -200,8 +196,8 @@ jobs:
         id: build-cache-check
         uses: actions/cache/restore@v4
         with:
-          path: expo57-example/ios/build
-          key: ${{ runner.os }}-ios-build-expo57-${{ env.XCODE_VERSION }}-${{ hashFiles('package.json', 'yarn.lock', 'ios/**', 'nitrogen/generated/ios/**', '*.podspec', 'src/specs/*.nitro.ts', 'expo57-example/package.json', 'expo57-example/app.json', 'expo57-example/app.config.js', 'expo57-example/assets/**', 'expo57-example/app/**', 'expo57-example/babel.config.js', 'expo57-example/metro.config.js') }}
+          path: expo58-example/ios/build
+          key: ${{ runner.os }}-ios-build-expo58-${{ env.XCODE_VERSION }}-${{ hashFiles('package.json', 'yarn.lock', 'apple/**', 'Package.swift', 'nitrogen/generated/ios/**', 'src/specs/*.nitro.ts', 'expo58-example/package.json', 'expo58-example/app.json', 'expo58-example/app.config.js', 'expo58-example/assets/**', 'expo58-example/app/**', 'expo58-example/babel.config.js', 'expo58-example/metro.config.js', 'expo58-example/react-native.config.js') }}
           lookup-only: true
 
       - name: Use appropriate Xcode version
@@ -212,50 +208,26 @@ jobs:
 
       - name: Expo prebuild
         if: steps.build-cache-check.outputs.cache-hit != 'true'
-        working-directory: expo57-example
-        run: npx expo prebuild -p ios --no-install
+        working-directory: expo58-example
+        run: npx expo prebuild -p ios
 
-      - name: Restore cocoapods
-        if: steps.build-cache-check.outputs.cache-hit != 'true'
-        id: cocoapods-cache
-        uses: actions/cache/restore@v4
-        with:
-          path: expo57-example/ios/Pods
-          key: ${{ runner.os }}-cocoapods-expo57-${{ hashFiles('package.json', 'yarn.lock', '*.podspec', 'expo57-example/package.json') }}
-          restore-keys: |
-            ${{ runner.os }}-cocoapods-expo57-
-
-      - name: Install cocoapods
-        if: steps.build-cache-check.outputs.cache-hit != 'true'
-        working-directory: expo57-example/ios
-        run: pod install
-
-      - name: Save cocoapods cache
-        if: steps.build-cache-check.outputs.cache-hit != 'true' && steps.cocoapods-cache.outputs.cache-hit != 'true'
-        uses: actions/cache/save@v4
-        with:
-          path: expo57-example/ios/Pods
-          key: ${{ steps.cocoapods-cache.outputs.cache-primary-key }}
-
-      # Second restore (with download + prefix fallback) so xcodebuild can
-      # reuse a previous build dir incrementally.
       - name: Restore iOS build cache
         if: steps.build-cache-check.outputs.cache-hit != 'true'
         uses: actions/cache/restore@v4
         with:
-          path: expo57-example/ios/build
+          path: expo58-example/ios/build
           key: ${{ steps.build-cache-check.outputs.cache-primary-key }}
           restore-keys: |
-            ${{ runner.os }}-ios-build-expo57-${{ env.XCODE_VERSION }}-
+            ${{ runner.os }}-ios-build-expo58-${{ env.XCODE_VERSION }}-
 
-      - name: Build expo57-example for iOS
+      - name: Build expo58-example for iOS
         if: steps.build-cache-check.outputs.cache-hit != 'true'
-        working-directory: expo57-example/ios
+        working-directory: expo58-example/ios
         run: |
           set -o pipefail && xcodebuild \
             -derivedDataPath build \
-            -workspace expo57example.xcworkspace \
-            -scheme expo57example \
+            -project expo58example.xcodeproj \
+            -scheme expo58example \
             -sdk iphonesimulator \
             -configuration Debug \
             build \
@@ -265,23 +237,17 @@ jobs:
         if: steps.build-cache-check.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
         with:
-          path: expo57-example/ios/build
+          path: expo58-example/ios/build
           key: ${{ steps.build-cache-check.outputs.cache-primary-key }}
   test-harness-ios:
-    # Runs the shared harness suite against the Expo 57 example. The build
+    # Runs the shared harness suite against the Expo 58 example. The build
     # cache is shared with build-ios (same key), so this job usually only
     # boots the simulator and runs tests.
-    # Pinned to macos-15 — see build-ios. macos-26 runners lack a matching
-    # iPhone 16 Pro / iOS >=26 simulator, so the boot step fails intermittently.
-    runs-on: macos-15
+    # Runs on xcode-27 for Swift 6.4, see build-ios.
+    runs-on: xcode-27
     timeout-minutes: 85
-    strategy:
-      fail-fast: false
-      matrix:
-        nitro: ['0.36.5', '0.37.2']
     env:
-      XCODE_VERSION: 26.3
-      NITRO_CACHE_VARIANT: ${{ matrix.nitro != '0.36.5' && format('-nitro{0}', matrix.nitro) || '' }}
+      XCODE_VERSION: '27.1'
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -289,65 +255,32 @@ jobs:
       - name: Setup
         uses: ./.github/actions/setup
 
-      - name: Use react-native-nitro-modules ${{ matrix.nitro }}
-        if: matrix.nitro != '0.36.5'
-        env:
-          YARN_ENABLE_IMMUTABLE_INSTALLS: 'false'
-        run: |
-          npm pkg set resolutions.react-native-nitro-modules=${{ matrix.nitro }}
-          yarn install
-
       - name: Use appropriate Xcode version
         uses: maxim-lobanov/setup-xcode@v1
         with:
           xcode-version: ${{ env.XCODE_VERSION }}
 
       - name: Expo prebuild
-        working-directory: expo57-example
-        run: npx expo prebuild -p ios --no-install
+        working-directory: expo58-example
+        run: npx expo prebuild -p ios
 
       - name: Restore iOS build cache
         id: ios-build-cache
         uses: actions/cache/restore@v4
         with:
-          path: expo57-example/ios/build
-          key: ${{ runner.os }}-ios-build-expo57${{ env.NITRO_CACHE_VARIANT }}-${{ env.XCODE_VERSION }}-${{ hashFiles('package.json', 'yarn.lock', 'ios/**', 'nitrogen/generated/ios/**', '*.podspec', 'src/specs/*.nitro.ts', 'expo57-example/package.json', 'expo57-example/app.json', 'expo57-example/app.config.js', 'expo57-example/assets/**', 'expo57-example/app/**', 'expo57-example/babel.config.js', 'expo57-example/metro.config.js') }}
+          path: expo58-example/ios/build
+          key: ${{ runner.os }}-ios-build-expo58-${{ env.XCODE_VERSION }}-${{ hashFiles('package.json', 'yarn.lock', 'apple/**', 'Package.swift', 'nitrogen/generated/ios/**', 'src/specs/*.nitro.ts', 'expo58-example/package.json', 'expo58-example/app.json', 'expo58-example/app.config.js', 'expo58-example/assets/**', 'expo58-example/app/**', 'expo58-example/babel.config.js', 'expo58-example/metro.config.js', 'expo58-example/react-native.config.js') }}
           restore-keys: |
-            ${{ runner.os }}-ios-build-expo57${{ env.NITRO_CACHE_VARIANT }}-${{ env.XCODE_VERSION }}-
-
-      - name: Restore cocoapods
-        if: steps.ios-build-cache.outputs.cache-hit != 'true'
-        id: cocoapods-cache
-        uses: actions/cache/restore@v4
-        with:
-          path: expo57-example/ios/Pods
-          key: ${{ runner.os }}-cocoapods-expo57${{ env.NITRO_CACHE_VARIANT }}-${{ hashFiles('package.json', 'yarn.lock', '*.podspec', 'expo57-example/package.json') }}
-          restore-keys: |
-            ${{ runner.os }}-cocoapods-expo57${{ env.NITRO_CACHE_VARIANT }}-
-
-      - name: Install cocoapods
-        if: steps.ios-build-cache.outputs.cache-hit != 'true'
-        working-directory: expo57-example/ios
-        env:
-          # Same bucket EAS Build uses — see build-ios.
-          EXPO_PRECOMPILED_MODULES_BASE_URL: https://storage.googleapis.com/eas-build-precompiled-modules/
-        run: pod install
-
-      - name: Save cocoapods cache
-        if: steps.ios-build-cache.outputs.cache-hit != 'true' && steps.cocoapods-cache.outputs.cache-hit != 'true'
-        uses: actions/cache/save@v4
-        with:
-          path: expo57-example/ios/Pods
-          key: ${{ steps.cocoapods-cache.outputs.cache-primary-key }}
+            ${{ runner.os }}-ios-build-expo58-${{ env.XCODE_VERSION }}-
 
       - name: Build iOS app
         if: steps.ios-build-cache.outputs.cache-hit != 'true'
-        working-directory: expo57-example/ios
+        working-directory: expo58-example/ios
         run: |
           set -o pipefail && xcodebuild \
             -derivedDataPath build \
-            -workspace expo57example.xcworkspace \
-            -scheme expo57example \
+            -project expo58example.xcodeproj \
+            -scheme expo58example \
             -sdk iphonesimulator \
             -configuration Debug \
             build \
@@ -357,17 +290,22 @@ jobs:
         if: steps.ios-build-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
         with:
-          path: expo57-example/ios/build
+          path: expo58-example/ios/build
           key: ${{ steps.ios-build-cache.outputs.cache-primary-key }}
+
+      # The example's Metro resolves @rive-app/react-native through its
+      # package.json `main`, the tsc output in lib/.
+      - name: Build library
+        run: yarn prepare
 
       - name: Boot iOS Simulator
         uses: futureware-tech/simulator-action@v4
         with:
-          model: 'iPhone 16 Pro'
-          os_version: '>=26.0'
+          model: 'iPhone 17'
+          os_version: '>=27.0'
 
       - name: Install app on simulator
-        run: xcrun simctl install booted expo57-example/ios/build/Build/Products/Debug-iphonesimulator/expo57example.app
+        run: xcrun simctl install booted expo58-example/ios/build/Build/Products/Debug-iphonesimulator/expo58example.app
 
       - name: Wait for simulator to be fully ready
         run: |
@@ -376,7 +314,7 @@ jobs:
           xcrun simctl list devices | grep Booted
 
       - name: Run harness tests on iOS
-        working-directory: expo57-example
+        working-directory: expo58-example
         timeout-minutes: 60
         shell: bash --noprofile --norc -o pipefail {0}
         env:
@@ -394,7 +332,7 @@ jobs:
                 ts=$(date +%H:%M:%S)
                 metro=$(lsof -ti:8081 2>/dev/null || echo "no")
                 bridge=$(lsof -ti:3001 2>/dev/null || echo "no")
-                app=$(pgrep -f expo57example 2>/dev/null || echo "no")
+                app=$(pgrep -f expo58example 2>/dev/null || echo "no")
                 echo "[$ts] metro:$metro bridge:$bridge app:$app"
               done
             ) &
@@ -476,7 +414,7 @@ jobs:
           echo "=== Metro process ==="
           lsof -i:8081 | head -5 || echo "Nothing on port 8081"
           echo "=== Simulator logs (last 5m) ==="
-          xcrun simctl spawn booted log show --predicate 'processImagePath CONTAINS "expo57example"' --last 5m --style compact 2>&1 | tail -200 || echo "No logs found"
+          xcrun simctl spawn booted log show --predicate 'processImagePath CONTAINS "expo58example"' --last 5m --style compact 2>&1 | tail -200 || echo "No logs found"
 
       - name: Debug - Collect iOS crash reports
         if: failure() || cancelled()
@@ -513,34 +451,21 @@ jobs:
         if: failure() || cancelled()
         uses: actions/upload-artifact@v4
         with:
-          name: ios-harness-crash-reports-nitro-${{ matrix.nitro }}
+          name: ios-harness-crash-reports
           path: crash-reports/
           if-no-files-found: ignore
 
   test-harness-android:
     runs-on: ubuntu-latest
     timeout-minutes: 50
-    strategy:
-      fail-fast: false
-      matrix:
-        nitro: ['0.36.5', '0.37.2']
     env:
       ANDROID_API_LEVEL: 35
-      NITRO_CACHE_VARIANT: ${{ matrix.nitro != '0.36.5' && format('-nitro{0}', matrix.nitro) || '' }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
       - name: Setup
         uses: ./.github/actions/setup
-
-      - name: Use react-native-nitro-modules ${{ matrix.nitro }}
-        if: matrix.nitro != '0.36.5'
-        env:
-          YARN_ENABLE_IMMUTABLE_INSTALLS: 'false'
-        run: |
-          npm pkg set resolutions.react-native-nitro-modules=${{ matrix.nitro }}
-          yarn install
 
       - name: Install JDK
         uses: actions/setup-java@v4
@@ -558,7 +483,7 @@ jobs:
           done
 
       - name: Expo prebuild
-        working-directory: expo57-example
+        working-directory: expo58-example
         run: npx expo prebuild -p android --no-install
 
       - name: Cache Gradle
@@ -567,7 +492,7 @@ jobs:
           path: |
             ~/.gradle/wrapper
             ~/.gradle/caches
-          key: ${{ runner.os }}-gradle-harness-${{ hashFiles('expo57-example/android/gradle/wrapper/gradle-wrapper.properties') }}
+          key: ${{ runner.os }}-gradle-harness-${{ hashFiles('expo58-example/android/gradle/wrapper/gradle-wrapper.properties') }}
           restore-keys: |
             ${{ runner.os }}-gradle-harness-
             ${{ runner.os }}-gradle-
@@ -576,14 +501,14 @@ jobs:
         id: android-build-cache
         uses: actions/cache/restore@v4
         with:
-          path: expo57-example/android/app/build
-          key: ${{ runner.os }}-android-build-expo57${{ env.NITRO_CACHE_VARIANT }}-${{ env.ANDROID_API_LEVEL }}-${{ hashFiles('package.json', 'yarn.lock', 'android/**', 'nitrogen/generated/android/**', 'expo57-example/package.json', 'expo57-example/app.json', 'expo57-example/app.config.js', 'expo57-example/assets/**') }}
+          path: expo58-example/android/app/build
+          key: ${{ runner.os }}-android-build-expo58-${{ env.ANDROID_API_LEVEL }}-${{ hashFiles('package.json', 'yarn.lock', 'android/**', 'nitrogen/generated/android/**', 'expo58-example/package.json', 'expo58-example/app.json', 'expo58-example/app.config.js', 'expo58-example/react-native.config.js', 'expo58-example/assets/**') }}
           restore-keys: |
-            ${{ runner.os }}-android-build-expo57${{ env.NITRO_CACHE_VARIANT }}-${{ env.ANDROID_API_LEVEL }}-
+            ${{ runner.os }}-android-build-expo58-${{ env.ANDROID_API_LEVEL }}-
 
       - name: Build Android app
         if: steps.android-build-cache.outputs.cache-hit != 'true'
-        working-directory: expo57-example/android
+        working-directory: expo58-example/android
         env:
           JAVA_OPTS: "-XX:MaxHeapSize=6g"
         run: |
@@ -593,8 +518,13 @@ jobs:
         if: steps.android-build-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
         with:
-          path: expo57-example/android/app/build
+          path: expo58-example/android/app/build
           key: ${{ steps.android-build-cache.outputs.cache-primary-key }}
+
+      # The example's Metro resolves @rive-app/react-native through its
+      # package.json `main`, the tsc output in lib/.
+      - name: Build library
+        run: yarn prepare
 
       - name: Enable KVM
         run: |
@@ -612,25 +542,27 @@ jobs:
           emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
           disable-animations: true
           script: |
-            adb install expo57-example/android/app/build/outputs/apk/debug/app-debug.apk
+            adb install expo58-example/android/app/build/outputs/apk/debug/app-debug.apk
             sleep 10
-            cd expo57-example && for attempt in 1 2 3; do echo "Attempt $attempt of 3"; if timeout 600 env ANDROID_AVD=test yarn test:harness:android --verbose --testTimeout 120000; then echo "Tests passed on attempt $attempt"; exit 0; fi; echo "Attempt $attempt failed (exit $?), retrying..."; ../scripts/collect-android-crash-logs.sh "$attempt" ../crash-logs; sleep 5; done; ../scripts/collect-android-crash-logs.sh final ../crash-logs; echo "All attempts failed"; exit 1
+            cd expo58-example && for attempt in 1 2 3; do echo "Attempt $attempt of 3"; if timeout 600 env ANDROID_AVD=test yarn test:harness:android --verbose --testTimeout 120000; then echo "Tests passed on attempt $attempt"; exit 0; fi; echo "Attempt $attempt failed (exit $?), retrying..."; ../scripts/collect-android-crash-logs.sh "$attempt" ../crash-logs; sleep 5; done; ../scripts/collect-android-crash-logs.sh final ../crash-logs; echo "All attempts failed"; exit 1
 
       - name: Upload Android crash logs
         if: failure() || cancelled()
         uses: actions/upload-artifact@v4
         with:
-          name: android-harness-crash-logs-nitro-${{ matrix.nitro }}
+          name: android-harness-crash-logs
           path: crash-logs/
           if-no-files-found: ignore
 
   test-harness-ios-legacy:
-    # Same as test-harness-ios but with the legacy Rive backend
-    # (USE_RIVE_LEGACY=1 pod install).
-    runs-on: macos-15
+    # Same as test-harness-ios but with the legacy Rive backend. Package.swift
+    # reads USE_RIVE_LEGACY when SwiftPM evaluates it, so it is set for the
+    # whole job (prebuild resolves packages, xcodebuild re-evaluates them).
+    runs-on: xcode-27
     timeout-minutes: 115
     env:
-      XCODE_VERSION: 26.3
+      XCODE_VERSION: '27.1'
+      USE_RIVE_LEGACY: '1'
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -644,51 +576,26 @@ jobs:
           xcode-version: ${{ env.XCODE_VERSION }}
 
       - name: Expo prebuild
-        working-directory: expo57-example
-        run: npx expo prebuild -p ios --no-install
+        working-directory: expo58-example
+        run: npx expo prebuild -p ios
 
       - name: Restore iOS build cache
         id: ios-build-cache
         uses: actions/cache/restore@v4
         with:
-          path: expo57-example/ios/build
-          key: ${{ runner.os }}-ios-legacy-build-expo57-${{ env.XCODE_VERSION }}-${{ hashFiles('package.json', 'yarn.lock', 'ios/**', 'nitrogen/generated/ios/**', '*.podspec', 'src/specs/*.nitro.ts', 'expo57-example/package.json', 'expo57-example/app.json', 'expo57-example/app.config.js', 'expo57-example/assets/**', 'expo57-example/app/**', 'expo57-example/babel.config.js', 'expo57-example/metro.config.js') }}
+          path: expo58-example/ios/build
+          key: ${{ runner.os }}-ios-legacy-build-expo58-${{ env.XCODE_VERSION }}-${{ hashFiles('package.json', 'yarn.lock', 'apple/**', 'Package.swift', 'nitrogen/generated/ios/**', 'src/specs/*.nitro.ts', 'expo58-example/package.json', 'expo58-example/app.json', 'expo58-example/app.config.js', 'expo58-example/assets/**', 'expo58-example/app/**', 'expo58-example/babel.config.js', 'expo58-example/metro.config.js', 'expo58-example/react-native.config.js') }}
           restore-keys: |
-            ${{ runner.os }}-ios-legacy-build-expo57-${{ env.XCODE_VERSION }}-
-
-      - name: Restore cocoapods
-        if: steps.ios-build-cache.outputs.cache-hit != 'true'
-        id: cocoapods-cache
-        uses: actions/cache/restore@v4
-        with:
-          path: expo57-example/ios/Pods
-          key: ${{ runner.os }}-cocoapods-expo57-legacy-${{ hashFiles('package.json', 'yarn.lock', '*.podspec', 'expo57-example/package.json') }}
-          restore-keys: |
-            ${{ runner.os }}-cocoapods-expo57-legacy-
-
-      - name: Install cocoapods
-        if: steps.ios-build-cache.outputs.cache-hit != 'true'
-        working-directory: expo57-example/ios
-        env:
-          # Same bucket EAS Build uses — see build-ios.
-          EXPO_PRECOMPILED_MODULES_BASE_URL: https://storage.googleapis.com/eas-build-precompiled-modules/
-        run: USE_RIVE_LEGACY=1 pod install
-
-      - name: Save cocoapods cache
-        if: steps.ios-build-cache.outputs.cache-hit != 'true' && steps.cocoapods-cache.outputs.cache-hit != 'true'
-        uses: actions/cache/save@v4
-        with:
-          path: expo57-example/ios/Pods
-          key: ${{ steps.cocoapods-cache.outputs.cache-primary-key }}
+            ${{ runner.os }}-ios-legacy-build-expo58-${{ env.XCODE_VERSION }}-
 
       - name: Build iOS app
         if: steps.ios-build-cache.outputs.cache-hit != 'true'
-        working-directory: expo57-example/ios
+        working-directory: expo58-example/ios
         run: |
           set -o pipefail && xcodebuild \
             -derivedDataPath build \
-            -workspace expo57example.xcworkspace \
-            -scheme expo57example \
+            -project expo58example.xcodeproj \
+            -scheme expo58example \
             -sdk iphonesimulator \
             -configuration Debug \
             build \
@@ -698,17 +605,22 @@ jobs:
         if: steps.ios-build-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
         with:
-          path: expo57-example/ios/build
+          path: expo58-example/ios/build
           key: ${{ steps.ios-build-cache.outputs.cache-primary-key }}
+
+      # The example's Metro resolves @rive-app/react-native through its
+      # package.json `main`, the tsc output in lib/.
+      - name: Build library
+        run: yarn prepare
 
       - name: Boot iOS Simulator
         uses: futureware-tech/simulator-action@v4
         with:
-          model: 'iPhone 16 Pro'
-          os_version: '>=26.0'
+          model: 'iPhone 17'
+          os_version: '>=27.0'
 
       - name: Install app on simulator
-        run: xcrun simctl install booted expo57-example/ios/build/Build/Products/Debug-iphonesimulator/expo57example.app
+        run: xcrun simctl install booted expo58-example/ios/build/Build/Products/Debug-iphonesimulator/expo58example.app
 
       - name: Wait for simulator to be fully ready
         run: |
@@ -717,7 +629,7 @@ jobs:
           xcrun simctl list devices | grep Booted
 
       - name: Run harness tests on iOS
-        working-directory: expo57-example
+        working-directory: expo58-example
         timeout-minutes: 60
         shell: bash --noprofile --norc -o pipefail {0}
         env:
@@ -735,7 +647,7 @@ jobs:
                 ts=$(date +%H:%M:%S)
                 metro=$(lsof -ti:8081 2>/dev/null || echo "no")
                 bridge=$(lsof -ti:3001 2>/dev/null || echo "no")
-                app=$(pgrep -f expo57example 2>/dev/null || echo "no")
+                app=$(pgrep -f expo58example 2>/dev/null || echo "no")
                 echo "[$ts] metro:$metro bridge:$bridge app:$app"
               done
             ) &
@@ -817,7 +729,7 @@ jobs:
           echo "=== Metro process ==="
           lsof -i:8081 | head -5 || echo "Nothing on port 8081"
           echo "=== Simulator logs (last 5m) ==="
-          xcrun simctl spawn booted log show --predicate 'processImagePath CONTAINS "expo57example"' --last 5m --style compact 2>&1 | tail -200 || echo "No logs found"
+          xcrun simctl spawn booted log show --predicate 'processImagePath CONTAINS "expo58example"' --last 5m --style compact 2>&1 | tail -200 || echo "No logs found"
 
       - name: Debug - Collect iOS crash reports
         if: failure() || cancelled()
@@ -886,14 +798,14 @@ jobs:
           done
 
       - name: Expo prebuild
-        working-directory: expo57-example
+        working-directory: expo58-example
         run: npx expo prebuild -p android --no-install
 
       - name: Enable legacy Rive backend
         run: |
           # The prebuild-generated gradle.properties has no trailing newline;
           # a bare append would glue onto the last property.
-          printf '\nUSE_RIVE_LEGACY=true\n' >> expo57-example/android/gradle.properties
+          printf '\nUSE_RIVE_LEGACY=true\n' >> expo58-example/android/gradle.properties
 
       - name: Cache Gradle
         uses: actions/cache@v4
@@ -901,7 +813,7 @@ jobs:
           path: |
             ~/.gradle/wrapper
             ~/.gradle/caches
-          key: ${{ runner.os }}-gradle-harness-legacy-${{ hashFiles('expo57-example/android/gradle/wrapper/gradle-wrapper.properties') }}
+          key: ${{ runner.os }}-gradle-harness-legacy-${{ hashFiles('expo58-example/android/gradle/wrapper/gradle-wrapper.properties') }}
           restore-keys: |
             ${{ runner.os }}-gradle-harness-legacy-
             ${{ runner.os }}-gradle-harness-
@@ -911,14 +823,14 @@ jobs:
         id: android-build-cache
         uses: actions/cache/restore@v4
         with:
-          path: expo57-example/android/app/build
-          key: ${{ runner.os }}-android-legacy-build-expo57-${{ env.ANDROID_API_LEVEL }}-${{ hashFiles('package.json', 'yarn.lock', 'android/**', 'nitrogen/generated/android/**', 'expo57-example/package.json', 'expo57-example/app.json', 'expo57-example/app.config.js', 'expo57-example/assets/**') }}
+          path: expo58-example/android/app/build
+          key: ${{ runner.os }}-android-legacy-build-expo58-${{ env.ANDROID_API_LEVEL }}-${{ hashFiles('package.json', 'yarn.lock', 'android/**', 'nitrogen/generated/android/**', 'expo58-example/package.json', 'expo58-example/app.json', 'expo58-example/app.config.js', 'expo58-example/react-native.config.js', 'expo58-example/assets/**') }}
           restore-keys: |
-            ${{ runner.os }}-android-legacy-build-expo57-${{ env.ANDROID_API_LEVEL }}-
+            ${{ runner.os }}-android-legacy-build-expo58-${{ env.ANDROID_API_LEVEL }}-
 
       - name: Build Android app
         if: steps.android-build-cache.outputs.cache-hit != 'true'
-        working-directory: expo57-example/android
+        working-directory: expo58-example/android
         env:
           JAVA_OPTS: "-XX:MaxHeapSize=6g"
         run: |
@@ -928,8 +840,13 @@ jobs:
         if: steps.android-build-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
         with:
-          path: expo57-example/android/app/build
+          path: expo58-example/android/app/build
           key: ${{ steps.android-build-cache.outputs.cache-primary-key }}
+
+      # The example's Metro resolves @rive-app/react-native through its
+      # package.json `main`, the tsc output in lib/.
+      - name: Build library
+        run: yarn prepare
 
       - name: Enable KVM
         run: |
@@ -947,9 +864,9 @@ jobs:
           emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
           disable-animations: true
           script: |
-            adb install expo57-example/android/app/build/outputs/apk/debug/app-debug.apk
+            adb install expo58-example/android/app/build/outputs/apk/debug/app-debug.apk
             sleep 10
-            cd expo57-example && for attempt in 1 2 3; do echo "Attempt $attempt of 3"; if timeout 600 env ANDROID_AVD=test yarn test:harness:android --verbose --testTimeout 120000; then echo "Tests passed on attempt $attempt"; exit 0; fi; echo "Attempt $attempt failed (exit $?), retrying..."; ../scripts/collect-android-crash-logs.sh "$attempt" ../crash-logs; sleep 5; done; ../scripts/collect-android-crash-logs.sh final ../crash-logs; echo "All attempts failed"; exit 1
+            cd expo58-example && for attempt in 1 2 3; do echo "Attempt $attempt of 3"; if timeout 600 env ANDROID_AVD=test yarn test:harness:android --verbose --testTimeout 120000; then echo "Tests passed on attempt $attempt"; exit 0; fi; echo "Attempt $attempt failed (exit $?), retrying..."; ../scripts/collect-android-crash-logs.sh "$attempt" ../crash-logs; sleep 5; done; ../scripts/collect-android-crash-logs.sh final ../crash-logs; echo "All attempts failed"; exit 1
 
       - name: Upload Android crash logs
         if: failure() || cancelled()
