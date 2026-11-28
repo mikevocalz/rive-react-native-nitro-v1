@@ -1,0 +1,7 @@
+# The app builds through Swift Package Manager (`npx react-native spm`) and
+# installs no pods. The React Native CLI still locates the iOS project
+# through this file (project.ios.sourceDir), so it has to exist.
+platform :ios, '16.0'
+
+target 'RiveExample' do
+end
