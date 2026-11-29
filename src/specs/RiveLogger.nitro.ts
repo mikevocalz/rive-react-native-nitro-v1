@@ -1,7 +1,10 @@
 import { Android, Apple, type HybridObject } from 'react-native-nitro-modules';
 
 @Apple({ language: 'swift', implementation: { className: 'HybridRiveLogger' } })
-@Android({ language: 'kotlin', implementation: { className: 'HybridRiveLogger' } })
+@Android({
+  language: 'kotlin',
+  implementation: { className: 'HybridRiveLogger' },
+})
 export declare class RiveLogger extends HybridObject {
   constructor();
   setHandler(

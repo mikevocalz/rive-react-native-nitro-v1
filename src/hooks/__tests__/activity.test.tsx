@@ -271,7 +271,7 @@ it('RiveView keeps its view across hide and reveal, and disposes a view that Fab
   );
   const setRef = (ref: unknown) =>
     act(async () =>
-      renderer.root.findByType('RiveView' as never).props.hybridRef.f(ref)
+      renderer.root.findByType('RiveView' as never).props.hybridRef(ref)
     );
   const [first, second] = [makeView(), makeView()];
   await render(activity('visible', view));

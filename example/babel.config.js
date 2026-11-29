@@ -1,20 +1,11 @@
-const path = require('path');
-const { getConfig } = require('react-native-builder-bob/babel-config');
-const pkg = require('../package.json');
-
-const root = path.resolve(__dirname, '..');
-
-module.exports = getConfig(
-  {
-    presets: [
-      'module:@react-native/babel-preset',
-      'react-native-harness/babel-preset',
-    ],
-    plugins: [
-      '@babel/plugin-transform-class-static-block',
-      ['babel-plugin-react-compiler', {}],
-      'react-native-reanimated/plugin',
-    ],
-  },
-  { root, pkg }
-);
+module.exports = {
+  presets: [
+    'module:@react-native/babel-preset',
+    'react-native-harness/babel-preset',
+  ],
+  plugins: [
+    '@babel/plugin-transform-class-static-block',
+    ['babel-plugin-react-compiler', {}],
+    'react-native-worklets/plugin',
+  ],
+};

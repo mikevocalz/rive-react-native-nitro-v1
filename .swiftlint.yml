@@ -1,5 +1,5 @@
 included:
-  - ios
+  - apple
 
 excluded:
   - Pods

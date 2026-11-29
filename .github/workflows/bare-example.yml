@@ -1,6 +1,6 @@
 name: Bare example
-# Build-only verification of the bare RN example (old RN version, no Expo).
-# Behavioral coverage runs against the Expo 57 example in ci.yml; this keeps
+# Build-only verification of the bare React Native example (no Expo).
+# Behavioral coverage runs against the Expo 58 example in ci.yml; this keeps
 # the non-Expo integration compiling without paying for it on every PR.
 on:
   workflow_dispatch:
@@ -13,19 +13,18 @@ on:
 
 jobs:
   build-bare-ios:
-    # Pinned to macos-15 — see build-ios in ci.yml.
-    runs-on: macos-15
+    # Nitro V1 builds Apple targets through SwiftPM (swift-tools 6.4), which
+    # needs Xcode 27; only the xcode-27 image has it.
+    runs-on: xcode-27
     timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
         backend: [experimental, legacy]
-        nitro: ['0.36.5']
-        include:
-          - backend: experimental
-            nitro: '0.37.2'
     env:
-      XCODE_VERSION: 26.3
+      XCODE_VERSION: '27.1'
+      # Package.swift reads USE_RIVE_LEGACY whenever SwiftPM evaluates it.
+      USE_RIVE_LEGACY: ${{ matrix.backend == 'legacy' && '1' || '' }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -33,52 +32,26 @@ jobs:
       - name: Setup
         uses: ./.github/actions/setup
 
-      - name: Use react-native-nitro-modules ${{ matrix.nitro }}
-        if: matrix.nitro != '0.36.5'
-        env:
-          YARN_ENABLE_IMMUTABLE_INSTALLS: 'false'
-        run: |
-          npm pkg set resolutions.react-native-nitro-modules=${{ matrix.nitro }}
-          yarn install
-
       - name: Use appropriate Xcode version
         uses: maxim-lobanov/setup-xcode@v1
         with:
           xcode-version: ${{ env.XCODE_VERSION }}
 
-      - name: Restore cocoapods
-        id: cocoapods-cache
-        uses: actions/cache/restore@v4
-        with:
-          path: example/ios/Pods
-          key: ${{ runner.os }}-bare-cocoapods-${{ matrix.backend }}-nitro${{ matrix.nitro }}-${{ hashFiles('package.json', '*.podspec', 'example/ios/Podfile') }}
-          restore-keys: |
-            ${{ runner.os }}-bare-cocoapods-${{ matrix.backend }}-nitro${{ matrix.nitro }}-
-
-      - name: Install cocoapods
+      # Regenerates the SwiftPM sub-packages that the committed project
+      # injection points at (ios/build/{xcframeworks,generated}, gitignored)
+      # and downloads React Native's prebuilt XCFrameworks.
+      - name: Set up SwiftPM packages
         working-directory: example
-        env:
-          USE_RIVE_LEGACY: ${{ matrix.backend == 'legacy' && '1' || '' }}
-        run: |
-          bundle install
-          rm -f ios/Podfile.lock ios/Pods/Manifest.lock
-          bundle exec pod install --project-directory=ios
-
-      - name: Save cocoapods cache
-        if: steps.cocoapods-cache.outputs.cache-hit != 'true'
-        uses: actions/cache/save@v4
-        with:
-          path: example/ios/Pods
-          key: ${{ steps.cocoapods-cache.outputs.cache-primary-key }}
+        run: npx react-native spm update --yes
 
       - name: Build iOS app
         working-directory: example/ios
         run: |
           set -o pipefail && xcodebuild \
-            -derivedDataPath build \
-            -workspace RiveExample.xcworkspace \
+            -derivedDataPath build/DerivedData \
+            -project RiveExample.xcodeproj \
             -scheme RiveExample \
-            -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' \
             -configuration Debug \
             build \
             CODE_SIGNING_ALLOWED=NO
@@ -90,24 +63,12 @@ jobs:
       fail-fast: false
       matrix:
         backend: [experimental, legacy]
-        nitro: ['0.36.5']
-        include:
-          - backend: experimental
-            nitro: '0.37.2'
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
       - name: Setup
         uses: ./.github/actions/setup
-
-      - name: Use react-native-nitro-modules ${{ matrix.nitro }}
-        if: matrix.nitro != '0.36.5'
-        env:
-          YARN_ENABLE_IMMUTABLE_INSTALLS: 'false'
-        run: |
-          npm pkg set resolutions.react-native-nitro-modules=${{ matrix.nitro }}
-          yarn install
 
       - name: Install JDK
         uses: actions/setup-java@v4

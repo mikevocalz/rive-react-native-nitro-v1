@@ -20,9 +20,9 @@ export interface RiveViewProps<
   T extends RiveFileSchema | RiveFileSource = RiveFileSchema,
   A extends SchemaOf<T>['artboards'] = SchemaOf<T>['defaultArtboard'],
 > extends Omit<
-    NitroRiveViewProps,
-    'onError' | 'file' | 'artboardName' | 'stateMachineName' | 'hybridRef'
-  > {
+  NitroRiveViewProps,
+  'onError' | 'file' | 'artboardName' | 'stateMachineName' | 'hybridRef'
+> {
   onError?: (error: RiveError) => void;
   /**
    * Receives the native view, whose methods (`play()`, `pause()`, ...) can be
@@ -115,10 +115,6 @@ export function RiveView<
   };
 
   return (
-    <NitroRiveView
-      {...rest}
-      onError={wrappedOnError}
-      hybridRef={setRef}
-    />
+    <NitroRiveView {...rest} onError={wrappedOnError} hybridRef={setRef} />
   );
 }

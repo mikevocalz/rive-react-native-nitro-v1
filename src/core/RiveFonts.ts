@@ -15,11 +15,7 @@ const RiveFontConfigInternal = new RiveFontConfig();
  * - `ArrayBuffer` — raw font bytes (TTF/OTF)
  */
 export type FontSource =
-  | number
-  | { uri: string }
-  | { name: string }
-  | string
-  | ArrayBuffer;
+  number | { uri: string } | { name: string } | string | ArrayBuffer;
 
 export type FontWeight = number | 'default';
 

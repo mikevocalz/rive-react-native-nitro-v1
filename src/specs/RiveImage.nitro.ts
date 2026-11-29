@@ -18,8 +18,14 @@ export declare class RiveImage extends HybridObject {
  * Factory for creating RiveImage instances from various sources.
  * Exposed as `RiveImages` in the public API.
  */
-@Apple({ language: 'swift', implementation: { className: 'HybridRiveImageFactory' } })
-@Android({ language: 'kotlin', implementation: { className: 'HybridRiveImageFactory' } })
+@Apple({
+  language: 'swift',
+  implementation: { className: 'HybridRiveImageFactory' },
+})
+@Android({
+  language: 'kotlin',
+  implementation: { className: 'HybridRiveImageFactory' },
+})
 export declare class RiveImageFactory extends HybridObject {
   constructor();
   /**

@@ -4,7 +4,7 @@ import androidx.annotation.Keep
 import com.facebook.proguard.annotations.DoNotStrip
 import com.margelo.nitro.core.Callback
 import com.margelo.nitro.core.Promise
-import com.margelo.nitro.core.invoke
+import com.margelo.nitro.core.callAndForget
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import com.rive.RiveReactNativeView
@@ -51,7 +51,7 @@ class HybridViewModelNumberProperty(
   }
 
   override fun addListener(onChanged: Callback<(value: Double) -> Unit>): Callback<() -> Unit> {
-    val remover = addListenerInternal { floatValue: Float -> onChanged(floatValue.toDouble()) }
+    val remover = addListenerInternal { floatValue: Float -> onChanged.callAndForget(floatValue.toDouble()) }
     ensureValueListenerJob(instance.getNumberFlow(path))
     return remover.toListenerRemover()
   }

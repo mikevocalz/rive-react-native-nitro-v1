@@ -43,15 +43,19 @@ function resolveExampleAlias(context, moduleName) {
   return null;
 }
 
-// Shared example/src files resolve their dependencies from this app's
-// node_modules: example/ is not a workspace and has none of its own.
+// Packages imported by the shared example/ files resolve from this app's
+// node_modules, so the bundle has one copy of each native module. Relative
+// and absolute paths (`../assets/rive/x.riv`) keep their real origin:
+// re-anchoring them would look for the file inside this app.
 const anchor = path.join(__dirname, 'node_modules', '_module_anchor');
 const exampleDir = path.join(root, 'example') + path.sep;
 
 config.resolver.resolveRequest = (context, moduleName, platform) => {
   const alias = resolveExampleAlias(context, moduleName);
   if (alias) return alias;
+  const isPath = moduleName.startsWith('.') || path.isAbsolute(moduleName);
   const fromExample =
+    !isPath &&
     context.originModulePath &&
     context.originModulePath.startsWith(exampleDir) &&
     !context.originModulePath.includes('node_modules');

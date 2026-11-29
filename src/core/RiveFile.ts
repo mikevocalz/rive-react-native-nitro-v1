@@ -168,8 +168,7 @@ export namespace RiveFileFactory {
     loadCdn?: boolean
   ): Promise<TypedRiveFile<T>> {
     const referencedAssets = typedReferencedAssets as
-      | ResolvedReferencedAssets
-      | undefined;
+      ResolvedReferencedAssets | undefined;
     const assetID = typeof source === 'number' ? source : null;
     const sourceURI = typeof source === 'object' ? source.uri : null;
 

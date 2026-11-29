@@ -11,12 +11,7 @@ import {
 } from '@rive-app/react-native';
 
 type BindModeOption =
-  | 'none'
-  | 'auto'
-  | 'red'
-  | 'green'
-  | 'blue'
-  | 'green-instance';
+  'none' | 'auto' | 'red' | 'green' | 'blue' | 'green-instance';
 
 type BindModeSelectorProps = {
   selectedMode: BindModeOption;

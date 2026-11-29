@@ -94,8 +94,14 @@ export declare class RiveFile extends HybridObject {
   getEnums(): Promise<RiveEnumDefinition[]>;
 }
 
-@Apple({ language: 'swift', implementation: { className: 'HybridRiveFileFactory' } })
-@Android({ language: 'kotlin', implementation: { className: 'HybridRiveFileFactory' } })
+@Apple({
+  language: 'swift',
+  implementation: { className: 'HybridRiveFileFactory' },
+})
+@Android({
+  language: 'kotlin',
+  implementation: { className: 'HybridRiveFileFactory' },
+})
 export declare class RiveFileFactory extends HybridObject {
   constructor();
   /** @internal Which runtime is in use ("experimental" = the new CommandQueue-based one). For internal testing; will be removed together with the legacy runtime in a future release. */
